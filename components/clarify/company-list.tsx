@@ -28,14 +28,14 @@ export function CompanyList({ ticket, companies, disabled, assigning, onAssign }
 
   return (
     <section aria-labelledby={headingId} className="space-y-2">
-      <h3 id={headingId} className="section-label font-medium">All companies by type of work</h3>
+      <h3 id={headingId} className="section-label ">All companies by type of work</h3>
       {companies.length === 0 && <p className="text-sm text-muted-foreground">No active companies listed.</p>}
       {tradesByLabel.map((trade) => {
         const group = byRank.filter((company) => company.trades.includes(trade));
         if (!group.length) return null;
         return (
-          <details key={trade} open={trade === ticket.triage?.trade} className="group rounded-[14px] border bg-card">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-[14px] px-3 font-medium focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+          <details key={trade} open={trade === ticket.triage?.trade} className="group rounded-2xl border bg-card">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-2xl px-3 font-medium focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
               {tradeLabels[trade]}
               <ChevronDown aria-hidden="true" className="size-4 text-muted-foreground group-open:rotate-180" />
             </summary>
@@ -49,7 +49,7 @@ export function CompanyList({ ticket, companies, disabled, assigning, onAssign }
                   <li key={company.id} className="flex flex-wrap items-center gap-3 p-3">
                     <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <p className="font-semibold wrap-anywhere">{company.name}</p>
+                        <p className="font-medium wrap-anywhere">{company.name}</p>
                         <PartnerPill isPartner={company.is_partner} />
                       </div>
                       <RatingMeter rating={company.rating} size="sm" />

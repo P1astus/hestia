@@ -30,3 +30,8 @@ __pycache__/
 # pitch video takes and local tooling
 /scripts/video/out/
 /scripts/video/node_modules/
+
+# design-skill working files
+.taste-skill/
+.impeccable/mocks/
+.impeccable/review/

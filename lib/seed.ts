@@ -82,7 +82,7 @@ export function builtinSeed(now = Date.now()): State {
   const at = (days: number) => addDays(now, days);
 
   const properties: Property[] = [
-    { id: "prop_muster", address: "Musterstraße 12", postcode: "52062", city: "Aachen", lat: 50.7753, lng: 6.0839, building_year: 1962, heating: "Gas central heating" },
+    { id: "prop_muster", address: "Lindenweg 8", postcode: "52062", city: "Aachen", lat: 50.7753, lng: 6.0839, building_year: 1962, heating: "Gas central heating" },
   ];
   const units: Unit[] = [
     { id: "unit_2l", property_id: "prop_muster", label: "2nd floor left", floor: 2, size_sqm: 74, owner_id: "p_maria", tenant_id: "p_lena", access_notes: "Key with caretaker, Mr. Weber" },
@@ -90,9 +90,9 @@ export function builtinSeed(now = Date.now()): State {
     { id: "unit_3l", property_id: "prop_muster", label: "3rd floor left", floor: 3, size_sqm: 69, owner_id: "p_maria", tenant_id: null, access_notes: "Arrange access with the owner" },
   ];
   const people: Person[] = [
-    { id: "p_lena", role: "tenant", name: "Lena Hoffmann", email: "lena.hoffmann@example.com", phone: "+49 151 0000 1201" },
+    { id: "p_lena", role: "tenant", name: "Sophie Brandt", email: "sophie.brandt@example.com", phone: "+49 151 0000 1201" },
     { id: "p_jonas", role: "tenant", name: "Jonas Weber", email: "jonas.weber@example.com", phone: "+49 152 0000 1202" },
-    { id: "p_maria", role: "owner", name: "Maria Becker", email: "maria.becker@example.com", phone: "+49 157 0000 1203" },
+    { id: "p_maria", role: "owner", name: "Thomas Krüger", email: "thomas.krueger@example.com", phone: "+49 157 0000 1203" },
   ];
 
   const company = (
@@ -181,7 +181,7 @@ export function builtinSeed(now = Date.now()): State {
       t.invoice_id = s.invoice.id;
       t.events.push(
         { at: s.invoice.issued_at, actor: "company", type: "invoiced", message: "Repair completed and invoice issued to the owner." },
-        { at: s.invoice.issued_at, actor: "agent", type: "paid_from_wallet", message: "Paid from Maria Becker's centrix wallet." },
+        { at: s.invoice.issued_at, actor: "agent", type: "paid_from_wallet", message: "Paid from Thomas Krüger's wallet." },
       );
       if (s.invoice.forwarded_at) {
         t.events.push({ at: s.invoice.forwarded_at, actor: "owner", type: "forwarded_to_tenant", message: "Invoice forwarded to the tenant and the wallet refunded." });

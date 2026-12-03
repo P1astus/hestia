@@ -1,6 +1,6 @@
 export { ContactCard } from "./contact-card";
 export { EmptyState } from "./empty-state";
-export { formatDate, formatDateTime, formatSlot } from "./format";
+export { asLabel, formatDate, formatDateTime, formatSlot } from "./format";
 export { GroupedList, GroupedRow } from "./grouped-list";
 export { InvoicePill } from "./invoice-pill";
 export { ErrorBlock, LoadingBlock } from "./loading";

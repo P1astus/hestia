@@ -25,11 +25,11 @@ export function RatingMeter({
   return (
     <div className={large ? "space-y-3" : "space-y-2"}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <span className={large ? "text-xl font-semibold" : "text-sm font-semibold"}>{label}</span>
+        <span className={large ? "text-xl font-medium" : "text-sm font-medium"}>{label}</span>
         <span className="text-sm text-muted-foreground">{reviewCount}</span>
       </div>
       <div
-        className={`flex items-center rounded-full bg-linear-to-r from-destructive/35 via-muted to-success/45 ${large ? "h-2.5" : "h-1.5"}`}
+        className={`flex items-center rounded-full bg-linear-to-r from-destructive/45 via-muted to-highlight/60 ${large ? "h-2.5" : "h-1.5"}`}
         role={score === null ? undefined : "meter"}
         aria-hidden={score === null ? true : undefined}
         aria-label={score === null ? undefined : "Company rating score"}
@@ -48,7 +48,7 @@ export function RatingMeter({
         )}
       </div>
       {rating.potential_partner && (
-        <Badge variant="secondary" className="h-auto rounded-full bg-primary/12 px-2.5 py-1 leading-tight text-[#0055ad] dark:text-[#91c5ff]">
+        <Badge variant="secondary" className="h-auto rounded-md bg-primary/20 px-2.5 py-1 leading-tight text-brand-text">
           Potential partner
         </Badge>
       )}

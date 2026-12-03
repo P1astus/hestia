@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DemoStage } from "./_components/demo-stage";
 
 export const metadata: Metadata = {
-  title: "centrix Fix · live demo",
+  title: "Live demo",
 };
 
 export default function DemoPage() {

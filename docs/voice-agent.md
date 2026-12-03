@@ -78,7 +78,7 @@ The app sends these values with each outbound call. The examples use demo data. 
 | `company_name` | Hauswerk Aachen | Matched company's name |
 | `company_id` | `c_hauswerk` | Matched company's ID |
 | `problem_summary` | The balcony door does not close. | Ticket triage summary, with the fallback “A repair in an apartment” |
-| `street_and_postcode` | Musterstraße 12, 52062 | Building street address and postcode |
+| `street_and_postcode` | Lindenweg 8, 52062 | Building street address and postcode |
 | `preferred_days` | the next three working days, between 8:00 and 17:00 | Fixed preference in `callVariables` |
 | `ticket_id` | `t_…` | Repair ticket ID |
 | `attempt_id` | UUID | ID for this call attempt |
@@ -153,7 +153,7 @@ The app sends `POST https://api.elevenlabs.io/v1/convai/twilio/outbound-call` wi
       "company_name": "Hauswerk Aachen",
       "company_id": "c_hauswerk",
       "problem_summary": "The balcony door does not close.",
-      "street_and_postcode": "Musterstraße 12, 52062",
+      "street_and_postcode": "Lindenweg 8, 52062",
       "preferred_days": "the next three working days, between 8:00 and 17:00",
       "ticket_id": "t_…",
       "current_date": "2026-11-20",

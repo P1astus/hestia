@@ -70,7 +70,7 @@ export function TicketsPanel() {
         <EmptyState icon={<ClipboardList />} title={filter === "all" ? "No tickets yet" : "No tickets match this filter"} />
       ) : (
         <>
-          <div className="shadow-soft hidden overflow-hidden rounded-[14px] bg-card lg:block">
+          <div className="hidden overflow-hidden rounded-2xl border bg-card lg:block">
             <Table aria-label="Repair tickets" className="table-fixed text-sm">
               <colgroup>
                 <col className="w-[12%]" />
@@ -104,7 +104,7 @@ export function TicketsPanel() {
                       <button
                         type="button"
                         aria-haspopup="dialog"
-                        className="block min-h-11 w-full cursor-pointer truncate rounded-md text-left font-medium hover:text-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                        className="block min-h-11 w-full cursor-pointer truncate rounded-md text-left font-medium hover:text-brand-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                       >
                         {ticket.claim}
                       </button>

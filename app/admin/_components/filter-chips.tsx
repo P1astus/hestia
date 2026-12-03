@@ -21,7 +21,7 @@ export function FilterChips<Value extends string>({
           type="button"
           variant="outline"
           aria-pressed={option.value === value}
-          className="min-h-11 min-w-11 rounded-full bg-card px-3 text-xs aria-pressed:border-primary/30 aria-pressed:bg-primary/10 aria-pressed:text-primary"
+          className="h-9 min-w-11 rounded-lg bg-card px-3 text-[13px] text-muted-foreground hover:text-foreground aria-pressed:border-foreground/15 aria-pressed:bg-muted aria-pressed:text-foreground aria-pressed:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]"
           onClick={() => onChange(option.value)}
         >
           {option.label}

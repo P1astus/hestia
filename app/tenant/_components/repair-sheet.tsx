@@ -44,8 +44,8 @@ export function RepairSheet({
       onClose={close}
       restoreFocus={restoreFocus}
       busy={busy}
-      title={booked ? "Appointment confirmed" : writing ? "Report a problem" : "Your repair request"}
-      description={booked ? "You can find this visit under Upcoming." : writing ? "Tell us what needs fixing at home." : "See the latest update or choose a time."}
+      title={booked ? "Visit booked" : writing ? "What's broken?" : "Your repair"}
+      description={booked ? "It's under Visits" : writing ? "One sentence is enough. Hestia finds the company" : "The latest update, or pick a time"}
     >
       {booked ? (
         <div className="space-y-4">
@@ -155,7 +155,7 @@ function RepairFlow({
           ) : companies.isLoading ? (
             <LoadingBlock />
           ) : (
-            <EmptyState title="Company details are unavailable" description="Check back from My requests to book this repair." />
+            <EmptyState title="Company details are unavailable" description="Check back under Open to book this repair" />
           )
         ) : <RepairResult ticket={ticket} company={company} />}
       </div>
@@ -167,7 +167,7 @@ function RepairFlow({
       <div className="motion-safe:fade-in space-y-4 py-1">
         <p className="max-h-28 overflow-y-auto rounded-2xl bg-primary/8 p-4 wrap-anywhere">{claim.trim()}</p>
         <div role="status" className="flex items-center gap-3 rounded-2xl bg-background p-4">
-          <LoaderCircle className="size-5 shrink-0 motion-safe:animate-spin text-primary" aria-hidden="true" />
+          <LoaderCircle className="size-5 shrink-0 motion-safe:animate-spin text-brand-text" aria-hidden="true" />
           <p className="font-medium">{steps[step]}</p>
         </div>
       </div>
@@ -179,7 +179,7 @@ function RepairFlow({
       <Textarea
         aria-label="What's wrong?"
         aria-invalid={Boolean(sendError)}
-        placeholder="What’s wrong? E.g. The heating is cold in every room."
+        placeholder="The heating is cold in every room"
         value={claim}
         onChange={(event) => { setClaim(event.target.value); setSendError(""); }}
         className="min-h-30 rounded-2xl bg-background p-4 md:text-base"
@@ -269,7 +269,7 @@ function SlotPicker({
       {selected && (
         <div className="motion-safe:fade-in space-y-3">
           <div className="flex items-start gap-3 rounded-xl bg-background p-4">
-            <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+            <ShieldCheck className="mt-0.5 size-5 shrink-0 text-brand-text" aria-hidden="true" />
             <div className="space-y-1">
               <p className="font-medium wrap-anywhere">Share your name, phone, address and access notes with {company.name}?</p>
               <p className="text-muted-foreground">We’ll share these details for this repair when you confirm.</p>
@@ -291,7 +291,7 @@ function RepairResult({ ticket, company }: { ticket: Ticket; company?: CompanyVi
     const Icon = emergency ? AlertTriangle : UserRound;
     return (
       <div role={emergency ? "alert" : "status"} className={`space-y-2 rounded-xl p-4 ${emergency ? "bg-destructive/12" : "bg-background"}`}>
-        <Icon className={`size-5 ${emergency ? "text-destructive" : "text-primary"}`} aria-hidden="true" />
+        <Icon className={`size-5 ${emergency ? "text-destructive" : "text-brand-text"}`} aria-hidden="true" />
         {emergency && (
           <p className="font-semibold">If you smell gas: open the windows, don&apos;t use light switches, leave the flat and call 112 from outside.</p>
         )}
@@ -304,7 +304,7 @@ function RepairResult({ ticket, company }: { ticket: Ticket; company?: CompanyVi
   if (ticket.status === "awaiting_owner") {
     return (
       <div role="status" className="space-y-2 rounded-xl bg-background p-4">
-        <Clock3 className="size-5 text-primary" aria-hidden="true" />
+        <Clock3 className="size-5 text-brand-text" aria-hidden="true" />
         <p className="font-semibold">Waiting for landlord approval</p>
         <p className="text-muted-foreground">
           {ticket.est_cost_eur !== null && <>The estimate is <Money value={ticket.est_cost_eur} />. </>}
@@ -325,7 +325,7 @@ function RepairResult({ ticket, company }: { ticket: Ticket; company?: CompanyVi
   if (isCallingCompany(ticket)) {
     return (
       <div role="status" className="flex items-start gap-3 rounded-2xl bg-primary/8 p-4">
-        <PhoneCall className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+        <PhoneCall className="mt-0.5 size-5 shrink-0 text-brand-text" aria-hidden="true" />
         <div className="space-y-1">
           <p className="font-semibold">We’re calling {company?.name ?? "the company"} for times…</p>
           <p className="text-muted-foreground">Times will appear here when the company replies. You can also come back from My requests.</p>
@@ -338,7 +338,7 @@ function RepairResult({ ticket, company }: { ticket: Ticket; company?: CompanyVi
     <EmptyState
       icon={<Clock3 className="size-5" />}
       title={ticket.status === "matched" ? "No appointment times available yet" : "Request received"}
-      description="You can follow this repair in My requests."
+      description="You can follow it under Open"
     />
   );
 }

@@ -522,12 +522,12 @@ it("scopes partner bootstrap to its own tickets and consented fields", async () 
 
   const warmhaus = await (await getBootstrap(new Request("http://localhost/api/bootstrap?company_id=c_warmhaus"))).json();
   expect(warmhaus.units[0].access_notes).toBe("Key with caretaker, Mr. Weber");
-  expect(warmhaus.people).toContainEqual({ id: "p_lena", role: "tenant", name: "Lena Hoffmann", phone: "+49 151 0000 1201" });
+  expect(warmhaus.people).toContainEqual({ id: "p_lena", role: "tenant", name: "Sophie Brandt", phone: "+49 151 0000 1201" });
 
   const all = await (await getBootstrap(new Request("http://localhost/api/bootstrap"))).json();
   expect(all.properties).toHaveLength(2);
   expect(all.units).toHaveLength(3);
-  expect(all.people).toContainEqual(expect.objectContaining({ id: "p_maria", email: "maria.becker@example.com" }));
+  expect(all.people).toContainEqual(expect.objectContaining({ id: "p_maria", email: "thomas.krueger@example.com" }));
 });
 
 describe("guards", () => {

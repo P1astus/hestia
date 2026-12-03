@@ -53,7 +53,7 @@ export function DemoPane({
         aria-current={current ? "step" : undefined}
         title={label}
         onClick={onToggleFocus}
-        className="section-label flex h-9 w-full shrink-0 cursor-pointer items-center justify-between gap-2 rounded-lg px-2 text-left font-semibold hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary aria-[current=step]:text-primary aria-pressed:bg-muted"
+        className="pressable flex h-8 w-full shrink-0 cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 text-left text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-[current=step]:text-foreground aria-pressed:bg-muted"
       >
         <span className="truncate">{label}</span>
         {focused ? (
@@ -64,7 +64,7 @@ export function DemoPane({
       </button>
       <div
         ref={frameSpace}
-        className={`shadow-soft relative min-h-0 flex-1 overflow-hidden bg-white ${phone ? "rounded-[44px] border-[5px] border-zinc-800" : "rounded-2xl"} ${current ? "outline-2 outline-offset-2 outline-primary" : "outline-1 outline-border"}`}
+        className={`relative min-h-0 flex-1 overflow-hidden bg-background transition-[outline-color] duration-300 ${phone ? "rounded-[44px] border-[6px] border-[#232325]" : "rounded-2xl"} ${current ? "outline-2 outline-offset-3 outline-highlight" : "outline-1 outline-border"}`}
       >
         <iframe
           src={src}

@@ -25,7 +25,7 @@ import type { Company, CompanyRating, Consent, Invoice, Person, Property, Ticket
 
 const property: Property = {
   id: "property-aachen",
-  address: "Musterstraße 12",
+  address: "Lindenweg 8",
   postcode: "52062",
   city: "Aachen",
   lat: 50.7753,
@@ -37,17 +37,17 @@ const property: Property = {
 const tenant: Person = {
   id: "p_lena",
   role: "tenant",
-  name: "Lena Hoffmann",
+  name: "Sophie Brandt",
   phone: "+49 241 555 0101",
-  email: "lena.hoffmann@example.com",
+  email: "sophie.brandt@example.com",
 };
 
 const owner: Person = {
   id: "p_maria",
   role: "owner",
-  name: "Maria Becker",
+  name: "Thomas Krüger",
   phone: "+49 241 555 0102",
-  email: "maria.becker@example.com",
+  email: "thomas.krueger@example.com",
 };
 
 const unit: Unit = {
@@ -58,7 +58,7 @@ const unit: Unit = {
   size_sqm: 68,
   owner_id: owner.id,
   tenant_id: tenant.id,
-  access_notes: "Ring Hoffmann at the main entrance.",
+  access_notes: "Ring Brandt at the main entrance.",
 };
 
 const appointment = "2026-11-21T08:00:00Z";
@@ -120,10 +120,10 @@ const ticket: Ticket = {
   rating: null,
   status: "scheduled",
   events: [
-    { at: "2026-11-20T09:12:00Z", actor: "tenant", type: "reported", message: "Lena Hoffmann reported a heating problem." },
+    { at: "2026-11-20T09:12:00Z", actor: "tenant", type: "reported", message: "Sophie Brandt reported a heating problem." },
     { at: "2026-11-20T09:14:00Z", actor: "agent", type: "matched", message: "Matched WarmHaus Heizungstechnik to the repair." },
     { at: "2026-11-20T09:20:00Z", actor: "admin", type: "reviewed", message: "The property manager reviewed the repair estimate." },
-    { at: "2026-11-20T09:47:00Z", actor: "owner", type: "approved", message: "Maria Becker approved the estimate." },
+    { at: "2026-11-20T09:47:00Z", actor: "owner", type: "approved", message: "Thomas Krüger approved the estimate." },
     { at: "2026-11-21T07:35:00Z", actor: "company", type: "booked", message: "WarmHaus confirmed the 09:00 appointment." },
   ],
 };
@@ -145,8 +145,8 @@ const ratings: CompanyRating[] = [
   { label: "new", score: null, review_count: 3, good_count: 2, bad_count: 0, above6_count: 2, potential_partner: false },
 ];
 
-const heading = "section-label mb-2 px-4 font-medium";
-const card = "shadow-soft rounded-[14px] bg-card p-4 text-card-foreground sm:p-5";
+const heading = "section-label mb-2 px-4 ";
+const card = "rounded-2xl border bg-card p-4 text-card-foreground sm:p-5";
 const action = "min-h-11 min-w-11 px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 export default function ComponentShowcase() {
@@ -214,7 +214,7 @@ export default function ComponentShowcase() {
           <section aria-labelledby="invoices">
             <h2 id="invoices" className={heading}>Invoice states</h2>
             <div className={`${card} space-y-3`}>
-              <p className="font-semibold">Heater repair invoice <Money value={invoice.amount_eur} className="ms-2 tabular-nums" /></p>
+              <p className="font-medium">Heater repair invoice <Money value={invoice.amount_eur} className="ms-2 tabular-nums" /></p>
               <div className="flex flex-wrap gap-2">
                 <InvoicePill invoice={invoice} />
                 <InvoicePill invoice={{ status: "paid" }} />

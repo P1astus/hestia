@@ -18,12 +18,12 @@ export function TicketCard({
   actions?: ReactNode;
 }) {
   return (
-    <article className="shadow-soft space-y-3 rounded-[14px] bg-card p-4 text-card-foreground sm:p-5">
+    <article className="shadow-soft space-y-3 rounded-2xl bg-card p-4 text-card-foreground sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <p className="min-w-0 text-sm font-medium wrap-anywhere text-muted-foreground">{unit?.label ?? ticket.unit_id}</p>
         <StatusPill status={ticket.status} />
       </div>
-      <p className="text-base font-semibold wrap-anywhere">{ticket.triage?.summary ?? ticket.claim}</p>
+      <p className="text-base font-medium wrap-anywhere">{ticket.triage?.summary ?? ticket.claim}</p>
       {company && (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
           <span>{company.name}</span>
@@ -32,7 +32,7 @@ export function TicketCard({
       )}
       {ticket.est_cost_eur !== null && (
         <p className="text-sm text-muted-foreground">
-          Estimated cost <Money value={ticket.est_cost_eur} className="font-semibold text-card-foreground tabular-nums" />
+          Estimated cost <Money value={ticket.est_cost_eur} className="font-medium text-card-foreground tabular-nums" />
         </p>
       )}
       {ticket.appointment_at && (

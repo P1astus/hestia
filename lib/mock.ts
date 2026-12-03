@@ -127,7 +127,7 @@ function matchingCompanies(property: Property, trade: Trade): MatchCandidate[] {
 
 const bootstrap: Bootstrap = {
   properties: [
-    { id: "prop_muster", address: "Musterstraße 12", postcode: "52062", city: "Aachen", lat: 50.7753, lng: 6.0839, building_year: 1962, heating: "Gas central heating" },
+    { id: "prop_muster", address: "Lindenweg 8", postcode: "52062", city: "Aachen", lat: 50.7753, lng: 6.0839, building_year: 1962, heating: "Gas central heating" },
   ],
   units: [
     { id: "unit_2l", property_id: "prop_muster", label: "2nd floor left", floor: 2, size_sqm: 74, owner_id: "p_maria", tenant_id: "p_lena", access_notes: "Key with caretaker, Mr. Weber" },
@@ -135,9 +135,9 @@ const bootstrap: Bootstrap = {
     { id: "unit_3l", property_id: "prop_muster", label: "3rd floor left", floor: 3, size_sqm: 69, owner_id: "p_maria", tenant_id: null, access_notes: "Arrange access with the owner" },
   ],
   people: [
-    { id: "p_lena", role: "tenant", name: "Lena Hoffmann", email: "lena.hoffmann@example.com", phone: "+49 151 0000 1201" },
+    { id: "p_lena", role: "tenant", name: "Sophie Brandt", email: "sophie.brandt@example.com", phone: "+49 151 0000 1201" },
     { id: "p_jonas", role: "tenant", name: "Jonas Weber", email: "jonas.weber@example.com", phone: "+49 152 0000 1202" },
-    { id: "p_maria", role: "owner", name: "Maria Becker", email: "maria.becker@example.com", phone: "+49 157 0000 1203" },
+    { id: "p_maria", role: "owner", name: "Thomas Krüger", email: "thomas.krueger@example.com", phone: "+49 157 0000 1203" },
   ],
 };
 
@@ -191,7 +191,7 @@ function addEvent(ticket: Ticket, actor: TicketEvent["actor"], type: string, mes
 
 function recordWalletPayment(ticket: Ticket, ownerName: string, at: string) {
   addEvent(ticket, "company", "invoiced", "Repair completed and invoice issued to the owner.", at);
-  addEvent(ticket, "agent", "paid_from_wallet", `Paid from ${ownerName}'s centrix wallet`, at);
+  addEvent(ticket, "agent", "paid_from_wallet", `Paid from ${ownerName}'s wallet`, at);
 }
 
 function reportedTicket(id: string, { unit_id, tenant_id, claim }: CreateTicketInput, at = nowIso()): Ticket {

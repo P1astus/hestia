@@ -56,7 +56,7 @@ const modelOutput = z.object({
 });
 export type ModelOutput = z.infer<typeof modelOutput>;
 
-const SYSTEM_PROMPT = `You triage repair reports from tenants for a German property manager (reltix).
+const SYSTEM_PROMPT = `You triage repair reports from tenants for a property manager in Germany.
 Tenants write in English or German. For each report decide:
 - trade: exactly one of ${TRADES.join(", ")}, or null when the report is vague, mixes several unrelated problems, or is not a repair.
 - urgency: "emergency" for danger to people or the building (gas, flooding, fire, sparks); "urgent" when the flat is barely usable (no heating in winter, no hot water, toilet unusable, locked out, front door won't lock); otherwise "normal". It is winter now.

@@ -15,8 +15,17 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: -apple-system, BlinkMacSystemFont, var(--font-inter), "Segoe UI", sans-serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-heading: var(--font-sans);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-brand: var(--brand);
+  --color-brand-text: var(--brand-text);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --color-faint: var(--faint);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -58,57 +67,56 @@
 }
 
 /*
- * Both system preference and shadcn's .dark class select the dark values.
- * Semantic tokens share the same surfaces and text colors across components.
+ * Hestia is dark only: a graphite ramp for every surface and one ember
+ * accent. The tenant app adds liquid glass over a per-person backdrop.
+ * The .dark class on <html> keeps every dark: variant active.
  */
 :root,
 .dark {
-  color-scheme: light;
+  color-scheme: dark;
 
-  --background: light-dark(#f5f5f7, #000000);
-  --foreground: light-dark(#1d1d1f, #f5f5f7);
-  --card: light-dark(#ffffff, #1c1c1e);
+  /* Graphite ramp (unslop): neutral surfaces, colour lives in the content. */
+  --background: #141415;
+  --foreground: #ededed;
+  --card: #19191b;
   --card-foreground: var(--foreground);
-  --popover: var(--card);
+  --popover: #1c1c1e;
   --popover-foreground: var(--foreground);
-  --primary: light-dark(#0071e3, #0a84ff);
-  --primary-foreground: #ffffff;
-  --muted: light-dark(#ededf0, #2c2c2e);
-  --muted-foreground: light-dark(#6e6e73, #98989d);
-  --secondary: var(--muted);
+  /* Primary action on dark: off-white with dark text. */
+  --primary: #ededed;
+  --primary-foreground: #141415;
+  /* The one accent, from the hearth: ember. Used rarely. */
+  --brand: #ff8a3d;
+  --brand-text: #ff9d5c;
+  --highlight: #ff8a3d;
+  --highlight-foreground: #141415;
+  --muted: #232325;
+  --muted-foreground: #a1a1a6;
+  --faint: #85858b;
+  --secondary: #232325;
   --secondary-foreground: var(--foreground);
-  --accent: var(--primary);
-  --accent-foreground: var(--primary-foreground);
-  --destructive: #ff3b30;
-  --success: #34c759;
-  --warning: #ff9f0a;
-  --border: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
-  --input: var(--border);
-  --ring: var(--primary);
-  --chart-1: var(--primary);
-  --chart-2: light-dark(#52525b, #d4d4d8);
-  --chart-3: light-dark(#71717a, #a1a1aa);
-  --chart-4: light-dark(#a1a1aa, #71717a);
-  --chart-5: light-dark(#d4d4d8, #52525b);
-  --radius: 14px;
-  --sidebar: var(--card);
+  --accent: #232325;
+  --accent-foreground: var(--foreground);
+  --destructive: #e5484d;
+  --success: #4cc38a;
+  --warning: #ff8a3d;
+  --border: rgb(237 237 237 / 0.08);
+  --input: rgb(237 237 237 / 0.12);
+  --ring: #ff9d5c;
+  --chart-1: #ff8a3d;
+  --chart-2: #a1a1a6;
+  --chart-3: #6b6b70;
+  --chart-4: #3a3a3d;
+  --chart-5: #2a2a2c;
+  --radius: 8px;
+  --sidebar: #0f0f10;
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--accent);
-  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-accent: #1c1c1e;
+  --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-  }
-}
-
-.dark {
-  color-scheme: dark;
 }
 
 @layer base {
@@ -118,44 +126,198 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: -apple-system, BlinkMacSystemFont, var(--font-inter), "Segoe UI", sans-serif;
+    font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+    font-feature-settings: "ss01";
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--brand) 40%, transparent);
+  }
+
+  a,
+  button,
+  [role="tab"] {
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
 @layer utilities {
+  [data-embed] .app-chrome {
+    display: none !important;
+  }
+
   .shadow-soft {
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.04);
+    box-shadow: 0 0 0 1px var(--border);
   }
 
   .glass {
-    background-color: color-mix(in oklab, var(--card) 72%, transparent);
-    backdrop-filter: saturate(180%) blur(20px);
+    background-color: color-mix(in oklab, var(--background) 88%, transparent);
+    backdrop-filter: blur(12px);
   }
 
   .large-title {
-    font-size: 34px;
-    font-weight: 700;
+    font-size: clamp(26px, 2.4vw, 32px);
+    font-weight: 500;
     letter-spacing: -0.02em;
+    line-height: 1.15;
   }
 
   .section-label {
-    color: var(--muted-foreground);
-    font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    color: var(--foreground);
+    font-size: 15px;
+    font-weight: 500;
   }
 
-  .fade-in {
-    animation: centrix-fade-in 180ms ease-out;
+  /* Press: a tiny scale down. Hover is a colour step. One curve everywhere. */
+  .pressable {
+    transition:
+      transform 140ms var(--ease-out-soft),
+      background-color 160ms var(--ease-out-soft),
+      border-color 160ms var(--ease-out-soft),
+      color 160ms var(--ease-out-soft);
+  }
+
+  .pressable:active {
+    transform: scale(0.98);
+  }
+
+  /* The one entrance on load: a short fade and rise, small stagger, at most six. */
+  .fade-in,
+  .rise {
+    animation: hestia-rise 400ms var(--ease-out-soft) backwards;
+  }
+
+  .stagger > * {
+    animation: hestia-rise 400ms var(--ease-out-soft) backwards;
+  }
+
+  .stagger > *:nth-child(2) { animation-delay: 50ms; }
+  .stagger > *:nth-child(3) { animation-delay: 100ms; }
+  .stagger > *:nth-child(4) { animation-delay: 150ms; }
+  .stagger > *:nth-child(5) { animation-delay: 200ms; }
+  .stagger > *:nth-child(n + 6) { animation-delay: 250ms; }
+
+  /* Kept as names so older markup still works, now calm. */
+  .lift,
+  .row-wash {
+    transition: background-color 160ms var(--ease-out-soft), border-color 160ms var(--ease-out-soft);
+  }
+
+  .lift:hover {
+    border-color: rgb(237 237 237 / 0.16);
+  }
+
+  .row-wash:hover {
+    background-color: #1c1c1e;
+  }
+
+  .spotlight,
+  .pop-loop,
+  .burst,
+  .fill-in {
+    animation: none;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Liquid glass (tenant app) ---------- */
+  .lg-glass {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.04));
+    -webkit-backdrop-filter: blur(18px) saturate(180%) brightness(1.05);
+    backdrop-filter: blur(18px) saturate(180%) brightness(1.05);
+    box-shadow:
+      inset 0 1.5px 0 rgb(255 255 255 / 0.42),
+      inset 0 -1px 1px rgb(255 255 255 / 0.1),
+      inset 1px 0 0 rgb(255 255 255 / 0.08),
+      inset -1px 0 0 rgb(255 255 255 / 0.08),
+      inset 0 0 22px rgb(255 255 255 / 0.04),
+      0 12px 34px -12px rgb(0 0 0 / 0.5);
+  }
+
+  /* Edge refraction where the browser supports SVG backdrop filters (Chromium). */
+  @supports (backdrop-filter: url(#a) blur(1px)) {
+    .lg-refract {
+      backdrop-filter: url(#hestia-refract) blur(9px) saturate(180%) brightness(1.05);
+    }
+  }
+
+  /* Chromatic rim, like the edge of thick glass. */
+  .lg-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(135deg, rgb(255 190 140 / 0.5), rgb(255 255 255 / 0.05) 35%, rgb(255 255 255 / 0.02) 60%, rgb(170 150 255 / 0.35));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  .lg-press {
+    transition: transform 450ms var(--ease-sheet);
+  }
+
+  .lg-press:active {
+    transform: scale(0.965);
+    transition-duration: 120ms;
+  }
+
+  /* The hearth: a slow ember light behind the tenant app for the glass to refract. */
+  .hearth {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: #120e0c;
+    pointer-events: none;
+  }
+
+  /* The same backdrop inside a frame, like the phone preview on the home page. */
+  .hearth-contained {
+    position: absolute;
+    z-index: 0;
+  }
+
+  .hearth i {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(48px);
+    will-change: transform;
+  }
+
+  .hearth i:nth-child(1) { width: 70%; height: 40%; left: 30%; top: -5%; background: var(--h1, #ff7a2e); opacity: 0.6; animation: hearth-a 18s var(--ease-out-soft) infinite alternate; }
+  .hearth i:nth-child(2) { width: 60%; height: 35%; left: -15%; top: 30%; background: var(--h2, #9e3a55); opacity: 0.35; animation: hearth-b 22s var(--ease-out-soft) infinite alternate; }
+  .hearth i:nth-child(3) { width: 55%; height: 32%; left: 50%; top: 60%; background: var(--h3, #5a3ac8); opacity: 0.25; animation: hearth-c 26s var(--ease-out-soft) infinite alternate; }
+  .hearth i:nth-child(4) { width: 45%; height: 25%; left: 5%; top: 78%; background: var(--h4, #ffb547); opacity: 0.2; animation: hearth-a 30s var(--ease-out-soft) infinite alternate-reverse; }
+
+  .hearth::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgb(18 14 12 / 0.35), rgb(18 14 12 / 0.7) 55%, rgb(18 14 12 / 0.88));
   }
 }
 
-@keyframes centrix-fade-in {
+@keyframes hearth-a { to { transform: translate(-18%, 10%) scale(1.15); } }
+@keyframes hearth-b { to { transform: translate(22%, -8%) scale(0.9); } }
+@keyframes hearth-c { to { transform: translate(-20%, -14%) scale(1.2); } }
+
+@keyframes hestia-rise {
   from {
     opacity: 0;
-  }
-  to {
-    opacity: 1;
+    transform: translateY(8px);
   }
 }
 

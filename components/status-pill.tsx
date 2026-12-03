@@ -2,11 +2,11 @@ import type { TicketStatus } from "@/types";
 import { Badge } from "@/components/ui/badge";
 
 const tones = {
-  grey: "bg-muted text-[#626269] dark:text-muted-foreground",
-  blue: "bg-primary/12 text-[#0055ad] dark:text-[#91c5ff]",
-  green: "bg-success/14 text-[#166534] dark:text-[#a0e6b0]",
-  orange: "bg-warning/16 text-[#85400a] dark:text-[#ffd08b]",
-  red: "bg-destructive/12 text-[#a51d18] dark:text-[#ffafa8]",
+  grey: "bg-[#232325] text-muted-foreground",
+  blue: "bg-[#232325] text-foreground",
+  green: "bg-success/12 text-success",
+  orange: "bg-brand/14 text-brand-text",
+  red: "bg-destructive/14 text-[#ff7a7e]",
 };
 
 const statuses = {
@@ -25,7 +25,8 @@ export function StatusPill({ status }: { status: TicketStatus }) {
   const { label, tone } = statuses[status];
 
   return (
-    <Badge variant="secondary" className={`h-auto rounded-full px-2.5 py-1 leading-tight ${tones[tone]}`}>
+    <Badge variant="secondary" className={`h-auto gap-1.5 rounded-md px-2 py-0.5 font-normal leading-tight ${tones[tone]}`}>
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
       {label}
     </Badge>
   );

@@ -24,7 +24,7 @@ const weights = [
 function DetailSection({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return (
     <section>
-      <h3 id={id} tabIndex={id ? -1 : undefined} className="section-label mb-2 scroll-mt-4 px-1 font-semibold">{title}</h3>
+      <h3 id={id} tabIndex={id ? -1 : undefined} className="section-label mb-2 scroll-mt-4 px-1 font-medium">{title}</h3>
       {children}
     </section>
   );
@@ -49,19 +49,19 @@ function TicketDetails({ ticket, bootstrap, companies, unitLabel, property }: {
     <div className="min-w-0 space-y-6">
       {tenant && (
         <TenantContactCard tenant={tenant} status={ticket.status} claim={ticket.claim}
-          unitLabel={unitLabel} senderName="reltix property management" />
+          unitLabel={unitLabel} senderName="Your property manager" />
       )}
       <ClarifyRepair ticket={ticket} actor="admin" companies={companies} property={property}
         tenantName={tenant?.name.trim().split(/\s+/)[0] || "The tenant"} />
       <DetailSection title="Claim">
-        <div className="shadow-soft space-y-3 rounded-[14px] bg-card p-4">
+        <div className="space-y-3 rounded-2xl border bg-card p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-medium">{tenant?.name ?? "Tenant"}</p>
             <StatusPill status={ticket.status} />
           </div>
           <blockquote className="text-base leading-relaxed whitespace-pre-wrap wrap-anywhere">“{ticket.claim}”</blockquote>
           {ticket.events.length > 0 && (
-            <a href={`#${timelineId}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary/8 px-3 text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring">
+            <a href={`#${timelineId}`} className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-muted px-3 text-sm font-medium text-brand-text hover:underline focus-visible:outline-2 focus-visible:outline-ring">
               <History aria-hidden="true" className="size-4" /> View timeline
             </a>
           )}
@@ -69,8 +69,8 @@ function TicketDetails({ ticket, bootstrap, companies, unitLabel, property }: {
       </DetailSection>
       <DetailSection title="Triage">
         {triage ? (
-          <div className="shadow-soft space-y-3 rounded-[14px] bg-card p-4">
-            <Badge variant="secondary" className="rounded-full">{triage.source === "model" ? "AI model" : "Rules fallback"}</Badge>
+          <div className="space-y-3 rounded-2xl border bg-card p-4">
+            <Badge variant="secondary" className="rounded-md">{triage.source === "model" ? "AI model" : "Rules fallback"}</Badge>
             <dl className="grid grid-cols-3 gap-2">
               <div><dt className="text-xs text-muted-foreground">Trade</dt><dd className="mt-1 font-medium capitalize">{triage.trade ? tradeLabels[triage.trade] : "–"}</dd></div>
               <div><dt className="text-xs text-muted-foreground">Urgency</dt><dd className="mt-1 font-medium capitalize">{triage.urgency}</dd></div>
@@ -97,17 +97,17 @@ function TicketDetails({ ticket, bootstrap, companies, unitLabel, property }: {
                 return (
                   <li
                     key={candidate.company_id}
-                    className={`shadow-soft rounded-[14px] border bg-card p-4 ${chosen ? "border-primary/40" : "border-transparent"}`}
+                    className={`rounded-2xl border border bg-card p-4 ${chosen ? "border-primary/40" : "border-transparent"}`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-semibold wrap-anywhere">{company?.name ?? candidate.company_id}</span>
+                      <span className="font-medium wrap-anywhere">{company?.name ?? candidate.company_id}</span>
                       <div className="flex flex-wrap items-center gap-2">
                         {company && <PartnerPill isPartner={company.is_partner} />}
-                        {chosen && <span className="text-xs font-semibold text-primary">Chosen</span>}
+                        {chosen && <span className="text-xs font-medium text-brand-text">Chosen</span>}
                       </div>
                     </div>
                     <p className="mt-2 text-sm text-muted-foreground">
-                      Match <strong className="font-semibold text-foreground">{candidate.match.toFixed(2)}</strong>
+                      Match <strong className="font-medium text-foreground">{candidate.match.toFixed(2)}</strong>
                       {" · "}{candidate.distance_km.toFixed(1)} km
                       {" · "}<Money value={candidate.est_cost_eur} /> estimated
                     </p>
@@ -137,7 +137,7 @@ function TicketDetails({ ticket, bootstrap, companies, unitLabel, property }: {
       )}
       <DetailSection title="Consent">
         {consent ? (
-          <dl className="shadow-soft grid gap-3 rounded-[14px] bg-card p-4 sm:grid-cols-2">
+          <dl className="grid gap-3 rounded-2xl border bg-card p-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <dt className="text-xs text-muted-foreground">What was shared</dt>
               <dd className="mt-1 wrap-anywhere">{consent.data_shared.map((field) => field.replaceAll("_", " ")).join(", ") || "–"}</dd>
@@ -156,7 +156,7 @@ function TicketDetails({ ticket, bootstrap, companies, unitLabel, property }: {
       <DetailSection title="Timeline" id={timelineId}>
         {ticket.events.length ? <Timeline events={ticket.events} /> : <EmptyState title="No events yet" />}
       </DetailSection>
-      <div className="shadow-soft rounded-[14px] bg-card p-2">
+      <div className="rounded-2xl border bg-card p-2">
         <Button
           type="button"
           variant="ghost"
@@ -195,7 +195,7 @@ export function TicketSheet({ id, onClose, restoreFocus }: { id: string | null; 
         }}
       >
         <SheetHeader className="glass relative shrink-0 gap-1 border-b px-5 py-4 pr-16">
-          <SheetTitle className="text-xl font-semibold">Ticket details</SheetTitle>
+          <SheetTitle className="text-xl font-medium">Ticket details</SheetTitle>
           <SheetDescription className="wrap-anywhere">
             {unit ? [unit.label, property?.address].filter(Boolean).join(" · ") : "Repair request"}
           </SheetDescription>

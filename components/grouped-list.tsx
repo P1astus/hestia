@@ -14,8 +14,8 @@ export function GroupedList({
 }) {
   return (
     <div>
-      {title != null && <div className="section-label mb-2 px-4 font-medium">{title}</div>}
-      <div className="shadow-soft overflow-hidden rounded-[14px] bg-card text-card-foreground [&>*+*]:relative [&>*+*]:before:pointer-events-none [&>*+*]:before:absolute [&>*+*]:before:inset-s-4 [&>*+*]:before:inset-e-0 [&>*+*]:before:top-0 [&>*+*]:before:border-t [&>*+*]:before:border-border">
+      {title != null && <div className="section-label mb-2 px-4 ">{title}</div>}
+      <div className="overflow-hidden rounded-2xl border bg-card text-card-foreground [&>*+*]:relative [&>*+*]:before:pointer-events-none [&>*+*]:before:absolute [&>*+*]:before:inset-s-4 [&>*+*]:before:inset-e-0 [&>*+*]:before:top-0 [&>*+*]:before:border-t [&>*+*]:before:border-border">
         {children}
       </div>
       {footer != null && <div className="mt-2 px-4 text-sm text-muted-foreground">{footer}</div>}
@@ -43,7 +43,7 @@ export function GroupedRow({
   children?: ReactNode;
 }) {
   const row = "flex min-h-11 w-full items-center gap-3 px-4 py-2 text-start text-sm";
-  const interactive = `${row} cursor-pointer hover:bg-muted/55 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring`;
+  const interactive = `${row} cursor-pointer row-wash hover:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring`;
   const content = (
     <>
       {icon != null && <span aria-hidden="true" className="shrink-0 text-muted-foreground">{icon}</span>}

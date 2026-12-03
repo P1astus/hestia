@@ -23,7 +23,7 @@ function CompanyRow({ company, view }: { company: CompanyView; view: Exclude<Dir
     <div className="grid items-center gap-x-6 gap-y-4 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:px-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(9rem,1fr)]">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-base font-semibold wrap-anywhere">{company.name}</h3>
+          <h3 className="text-base font-medium wrap-anywhere">{company.name}</h3>
           <PartnerPill isPartner={company.is_partner} />
         </div>
         <p className="mt-1 text-sm capitalize text-muted-foreground">{company.trades.map((trade) => trade.replaceAll("_", " ")).join(", ") || "–"}</p>
@@ -32,7 +32,7 @@ function CompanyRow({ company, view }: { company: CompanyView; view: Exclude<Dir
         <RatingMeter rating={company.rating} size="sm" />
       </div>
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 sm:col-span-2 lg:col-span-1 lg:justify-end lg:text-right">
-        <Badge variant="secondary" className={`h-auto rounded-full px-2.5 py-1 ${active ? "bg-success/14 text-[#166534] dark:text-[#a0e6b0]" : "bg-destructive/12 text-[#a51d18] dark:text-[#ffafa8]"}`}>
+        <Badge variant="secondary" className={`h-auto rounded-md px-2.5 py-1 ${active ? "bg-highlight/12 text-highlight" : "bg-destructive/12 text-destructive"}`}>
           {active ? "Active" : "Blacklisted"}
         </Badge>
         {view === "partners" && (
@@ -69,7 +69,7 @@ function BlacklistRow({ company }: { company: CompanyView }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5">
       <div className="min-w-0">
-        <h3 className="text-base font-semibold wrap-anywhere">{company.name}</h3>
+        <h3 className="text-base font-medium wrap-anywhere">{company.name}</h3>
         <p className="mt-1 text-sm text-muted-foreground">Removed automatically: score below −0.3 after 5+ reviews.</p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
@@ -77,7 +77,7 @@ function BlacklistRow({ company }: { company: CompanyView }) {
         <ul aria-label="Last five ratings, most recent first" className="flex flex-wrap gap-1">
           {recent.map((review) => (
             <li key={review.ticket_id}>
-              <Badge variant="secondary" className="h-6 min-w-6 justify-center rounded-full tabular-nums">{review.rating}</Badge>
+              <Badge variant="secondary" className="h-6 min-w-6 justify-center rounded-md tabular-nums">{review.rating}</Badge>
             </li>
           ))}
         </ul>

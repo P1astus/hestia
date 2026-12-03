@@ -14,7 +14,7 @@ const tones = {
   progress: "bg-primary",
   attention: "bg-warning",
   emergency: "bg-destructive",
-  success: "bg-success",
+  success: "bg-highlight",
 };
 
 const types: Partial<Record<string, readonly [string, keyof typeof tones]>> = {
@@ -47,7 +47,7 @@ export function Timeline({ events }: { events: TicketEvent[] }) {
   const orderedEvents = [...events].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 
   return (
-    <ol className="shadow-soft rounded-[14px] bg-card px-4 py-5 text-card-foreground sm:px-5">
+    <ol className="shadow-soft rounded-2xl bg-card px-4 py-5 text-card-foreground sm:px-5">
       {orderedEvents.map(({ at, actor, type, message }, index) => {
         const [label, tone] = types[type] ?? ["Update", "neutral"];
         return (
@@ -56,7 +56,7 @@ export function Timeline({ events }: { events: TicketEvent[] }) {
             className="relative ps-5 pb-5 before:absolute before:inset-s-[4px] before:top-2.5 before:-bottom-2.5 before:border-s before:border-muted-foreground/25 last:pb-0 last:before:hidden"
           >
             <span aria-hidden="true" className={`absolute inset-s-0 top-1.5 size-2.5 rounded-full ${tones[tone]}`} />
-            <p className="text-sm font-semibold leading-5">{label}</p>
+            <p className="text-sm font-medium leading-5">{label}</p>
             <p className="mt-0.5 text-sm leading-relaxed wrap-anywhere">{message}</p>
             <p className="mt-1 text-xs text-muted-foreground">
               <time dateTime={at}>{formatDateTime(at)}</time> · {actors[actor]}

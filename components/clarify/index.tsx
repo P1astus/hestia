@@ -86,8 +86,8 @@ export function ClarifyRepair({ ticket, actor, companies, property, tenantName }
 
   return (
     <div className="space-y-4">
-      {(canClarify || matched) && <section aria-labelledby={id} className="shadow-soft space-y-3 rounded-[14px] border bg-card p-4">
-        <h3 id={id} className="font-semibold">What&apos;s the actual problem?</h3>
+      {(canClarify || matched) && <section aria-labelledby={id} className="space-y-3 rounded-2xl border border bg-card p-4">
+        <h3 id={id} className="font-medium">What&apos;s the actual problem?</h3>
         {canClarify && (
           <form className="space-y-3" onSubmit={submit}>
             {emergency && <p className="text-sm text-muted-foreground">A person must assign a company to this emergency.</p>}

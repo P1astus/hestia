@@ -35,3 +35,9 @@ export function formatDateTime(iso: string): string {
   const { day, time } = formatSlot(iso);
   return `${day}, ${time}`;
 }
+
+/** Short labels end without a period: "Kitchen tap leaks when shut." → "Kitchen tap leaks when shut". */
+export function asLabel(text: string): string {
+  const trimmed = text.trim();
+  return /[^.]\.$/.test(trimmed) ? trimmed.slice(0, -1) : trimmed;
+}

@@ -15,8 +15,8 @@ export function PartnerReviews({ company }: { company: CompanyView }) {
 
   return (
     <section aria-labelledby="reviews-heading" className="space-y-4">
-      <h2 id="reviews-heading" className="section-label font-medium">Tenant reviews</h2>
-      <div className="shadow-soft grid gap-6 rounded-[14px] bg-card p-5 sm:grid-cols-2 sm:p-6 [&_.bg-linear-to-r]:bg-muted [&_.bg-linear-to-r]:bg-none">
+      <h2 id="reviews-heading" className="section-label ">Tenant reviews</h2>
+      <div className="grid gap-6 rounded-2xl border bg-card p-5 sm:grid-cols-2 sm:p-6 [&_.bg-linear-to-r]:bg-muted [&_.bg-linear-to-r]:bg-none">
         <RatingMeter rating={rating} size="lg" />
         <dl className="grid grid-cols-3 gap-2 border-t pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
           {[
@@ -26,7 +26,7 @@ export function PartnerReviews({ company }: { company: CompanyView }) {
           ].map(({ label, value }) => (
             <div key={label} className="flex flex-col-reverse">
               <dt className="text-sm text-muted-foreground">{label}</dt>
-              <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
+              <dd className="text-2xl font-medium tabular-nums">{value}</dd>
             </div>
           ))}
         </dl>
@@ -35,7 +35,7 @@ export function PartnerReviews({ company }: { company: CompanyView }) {
         <GroupedList>
           {reviews.map((review) => (
             <div key={review.ticket_id} className="flex items-center gap-4 px-4 py-3 sm:px-5">
-              <span className="w-12 shrink-0 font-semibold tabular-nums">{review.rating}/10</span>
+              <span className="w-12 shrink-0 font-medium tabular-nums">{review.rating}/10</span>
               <progress
                 aria-label="Tenant rating out of 10"
                 max={10}
@@ -46,7 +46,7 @@ export function PartnerReviews({ company }: { company: CompanyView }) {
             </div>
           ))}
         </GroupedList>
-      ) : <EmptyState icon={<Star className="size-5" />} title="No reviews yet" description="Tenant ratings will appear after completed jobs." />}
+      ) : <EmptyState icon={<Star className="size-5" />} title="No reviews yet" description="Tenant ratings will appear after completed jobs" />}
     </section>
   );
 }
@@ -58,14 +58,14 @@ export function PartnerSupport() {
 
   return (
     <section aria-labelledby="support-heading" className="space-y-3">
-      <h2 id="support-heading" className="section-label font-medium">Partner support</h2>
+      <h2 id="support-heading" className="section-label ">Partner support</h2>
       <GroupedList>
-        <GroupedRow icon={<LifeBuoy className="size-4" />} title="Contact centrix partner support" chevron onClick={(event) => { trigger.current = event.currentTarget; setOpen(true); }} />
+        <GroupedRow icon={<LifeBuoy className="size-4" />} title="Contact Hestia partner support" chevron onClick={(event) => { trigger.current = event.currentTarget; setOpen(true); }} />
       </GroupedList>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent showCloseButton={false} onCloseAutoFocus={(event) => { event.preventDefault(); trigger.current?.focus(); }} className="data-[side=right]:w-full data-[side=right]:sm:max-w-md">
           <SheetHeader className="p-5">
-            <SheetTitle>Contact centrix partner support</SheetTitle>
+            <SheetTitle>Contact Hestia partner support</SheetTitle>
             <SheetDescription>Use this demo form to preview contacting partner support.</SheetDescription>
           </SheetHeader>
           <form className="space-y-4 px-5" onSubmit={(event) => {

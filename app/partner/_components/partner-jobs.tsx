@@ -5,7 +5,7 @@ import { useId, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import {
   ContactCard, EmptyState, ErrorBlock, GroupedList, LoadingBlock,
-  Money, StatusPill, formatDate, formatDateTime,
+  Money, StatusPill, asLabel, formatDate, formatDateTime,
 } from "@/components/index";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { acceptTicket, completeTicket } from "@/lib/api-client";
 import type { PartnerPerson } from "@/lib/bootstrap";
+import { parseAmount } from "@/lib/parse-amount";
 import { refreshAll, useBootstrap, useInvoices, useTickets } from "@/lib/hooks";
 import type { Property, Ticket, Unit } from "@/types";
 
@@ -45,7 +46,7 @@ function JobCard({ ticket, unit, property, tenant, pastAppointment }: {
   }
 
   return (
-    <article className={`shadow-soft flex min-w-0 flex-col gap-4 rounded-[14px] bg-card p-4 sm:p-5 ${pastAppointment ? "outline-2 outline-success/60" : ""}`}>
+    <article className={`lift flex min-w-0 flex-col gap-4 rounded-2xl border bg-card p-5 ${pastAppointment ? "border-brand/40" : ""}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-2 text-sm font-medium">
           <Clock3 aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
@@ -56,7 +57,7 @@ function JobCard({ ticket, unit, property, tenant, pastAppointment }: {
         <StatusPill status={ticket.status} />
       </div>
       <div className="space-y-2">
-        <h3 className="text-lg leading-snug font-semibold wrap-anywhere">{ticket.triage?.summary ?? ticket.claim}</h3>
+        <h3 className="text-[17px] leading-snug font-medium wrap-anywhere">{asLabel(ticket.triage?.summary || ticket.claim)}</h3>
         <div className="flex items-start gap-2 text-sm text-muted-foreground">
           <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <div className="min-w-0 wrap-anywhere">
@@ -69,7 +70,7 @@ function JobCard({ ticket, unit, property, tenant, pastAppointment }: {
           {shared.includes("access_notes") ? unit?.access_notes || "No access notes" : "Shared after the tenant confirms"}
         </p>
       </div>
-      <div className="rounded-[14px] border">
+      <div className="rounded-xl border">
         <TenantContact tenant={tenant} consent={ticket.consent} />
       </div>
       <div className="mt-auto flex flex-wrap items-center gap-2 border-t pt-4">
@@ -125,15 +126,15 @@ function InvoiceDialog({ ticket, accepting, pastDue }: { ticket: Ticket; accepti
 
   function changeOpen(next: boolean) {
     if (sending) return;
-    if (next) setAmount(ticket.est_cost_eur?.toFixed(2) ?? "");
+    if (next) setAmount(ticket.est_cost_eur?.toFixed(2).replace(".", ",") ?? "");
     setOpen(next);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const value = Number(amount);
-    if (!Number.isFinite(value) || value <= 0) {
-      toast.error("Enter a positive invoice amount");
+    const value = parseAmount(amount);
+    if (value === null || value <= 0) {
+      toast.error("Enter the amount in euros, for example 95,00");
       return;
     }
 
@@ -154,7 +155,7 @@ function InvoiceDialog({ ticket, accepting, pastDue }: { ticket: Ticket; accepti
     <Dialog open={open} onOpenChange={changeOpen}>
       <DialogTrigger asChild>
         <Button
-          className={pastDue ? "min-h-11 rounded-full bg-success px-4 text-black hover:bg-success/90" : "min-h-11"}
+          variant={pastDue ? "accent" : "default"}
           disabled={accepting || sending}
         >
           {pastDue ? "Mark as done" : "Mark done"}
@@ -163,12 +164,12 @@ function InvoiceDialog({ ticket, accepting, pastDue }: { ticket: Ticket; accepti
       <DialogContent showCloseButton={false}>
         <DialogHeader>
           <DialogTitle>Mark repair done</DialogTitle>
-          <DialogDescription>Enter the final amount to pay from the owner’s centrix wallet.</DialogDescription>
+          <DialogDescription>Enter the final amount to pay from the owner’s wallet.</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4">
           <div className="space-y-2">
             <label htmlFor={amountId} className="font-medium">Invoice amount (€)</label>
-            <Input id={amountId} className="min-h-11" type="number" inputMode="decimal" min="0.01" step="0.01"
+            <Input id={amountId} className="min-h-11" type="text" inputMode="decimal" autoComplete="off"
               required value={amount} onChange={(event) => setAmount(event.target.value)} disabled={sending} />
           </div>
           <DialogFooter>
@@ -208,11 +209,11 @@ export function PartnerJobs({ companyId }: { companyId: string }) {
 
   return (
     <section aria-labelledby="jobs-heading" className="space-y-3">
-      <h2 id="jobs-heading" className="section-label font-medium">Active jobs</h2>
+      <h2 id="jobs-heading" className="section-label ">Active jobs</h2>
       {error ? <ErrorBlock message={error.message} onRetry={() => void Promise.all([tickets.mutate(), bootstrap.mutate()])} />
         : !jobs || !lookups ? <LoadingBlock />
-        : !jobs.length ? <EmptyState icon={<CalendarDays className="size-5" />} title="No active jobs" description="New matches and appointments will appear here." />
-        : <div className="grid gap-4 sm:grid-cols-2">{jobs.map(({ ticket, pastAppointment }) => {
+        : !jobs.length ? <EmptyState icon={<CalendarDays className="size-5" />} title="No active jobs" description="New matches and appointments will appear here" />
+        : <div className="stagger grid gap-4 sm:grid-cols-2">{jobs.map(({ ticket, pastAppointment }) => {
             const unit = lookups.units.find(({ id }) => id === ticket.unit_id);
             const property = lookups.properties.find(({ id }) => id === unit?.property_id);
             const tenant = lookups.people.find(({ id }) => id === ticket.tenant_id);
@@ -233,11 +234,11 @@ export function DoneJobs({ companyId }: { companyId: string }) {
 
   return (
     <section aria-labelledby="done-heading" className="space-y-3">
-      <h2 id="done-heading" className="section-label font-medium">Completed jobs</h2>
-      <p className="text-sm text-muted-foreground">Finished repairs are paid from the owner’s centrix wallet.</p>
+      <h2 id="done-heading" className="section-label ">Completed jobs</h2>
+      <p className="text-sm text-muted-foreground">Finished repairs are paid from the owner’s wallet.</p>
       {error ? <ErrorBlock message={error.message} onRetry={() => void Promise.all([tickets.mutate(), invoices.mutate(), bootstrap.mutate()])} />
         : !jobs || !invoiceList || !lookups ? <LoadingBlock />
-        : !jobs.length ? <EmptyState icon={<Wrench className="size-5" />} title="No completed jobs" description="Finished repairs and their invoices will appear here." />
+        : !jobs.length ? <EmptyState icon={<Wrench className="size-5" />} title="No completed jobs" description="Finished repairs and their invoices will appear here" />
         : <GroupedList>{jobs.map((ticket) => {
             const invoice = invoiceList.find(({ ticket_id }) => ticket_id === ticket.id);
             const unit = lookups.units.find(({ id }) => id === ticket.unit_id);
@@ -248,12 +249,12 @@ export function DoneJobs({ companyId }: { companyId: string }) {
                   <p className="text-sm text-muted-foreground">
                     <time dateTime={date}>{formatDate(date)}</time> · {unit?.label ?? "Unit unavailable"}
                   </p>
-                  <h3 className="font-semibold">{ticket.triage?.summary ?? ticket.claim}</h3>
+                  <h3 className="font-medium">{asLabel(ticket.triage?.summary || ticket.claim)}</h3>
                 </div>
                 {invoice
                   ? <div className="flex flex-wrap items-center gap-2">
-                      <Money value={invoice.amount_eur} className="font-semibold tabular-nums" />
-                      <Badge variant="secondary" className="h-auto rounded-full px-2.5 py-1">Invoice sent</Badge>
+                      <Money value={invoice.amount_eur} className="font-medium tabular-nums" />
+                      <Badge variant="secondary" className="h-auto rounded-md px-2.5 py-1">Invoice sent</Badge>
                     </div>
                   : <p className="text-sm text-muted-foreground">No invoice yet</p>}
               </article>

@@ -23,13 +23,13 @@ export function OperationsTabs() {
     <Tabs key={viewer} defaultValue="tickets" className="min-w-0 gap-5">
       <TabsList
         aria-label="Operations"
-        className="shadow-soft grid w-full grid-cols-2 gap-1 rounded-[14px] bg-card p-1 group-data-horizontal/tabs:h-auto sm:grid-cols-3 lg:grid-cols-6"
+        className="flex w-full justify-start gap-1 overflow-x-auto rounded-xl border bg-card p-1 [scrollbar-width:none] group-data-horizontal/tabs:h-auto lg:w-fit"
       >
         {tabs.map(({ value, label, icon: Icon }) => (
           <TabsTrigger
             key={value}
             value={value}
-            className="h-11 min-h-11 justify-start px-3 text-sm data-active:bg-primary/10 data-active:text-primary data-active:shadow-none sm:justify-center"
+            className="h-9 min-h-9 flex-none rounded-lg px-3.5 text-sm [&_svg]:text-muted-foreground data-active:[&_svg]:text-foreground"
           >
             <Icon aria-hidden="true" className="size-4" />
             {label}

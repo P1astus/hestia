@@ -21,21 +21,21 @@ export function TenantSheet({
       <SheetContent
         side="bottom"
         showCloseButton={false}
-        className="mx-auto max-h-[calc(100dvh-1rem)] max-w-[460px] gap-0 overflow-hidden rounded-t-3xl sm:max-h-[88dvh]"
+        className="lg-glass !fixed mx-auto mb-3 max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-[436px] origin-bottom-right gap-0 overflow-hidden rounded-[34px] border-0 bg-[rgb(30_24_22/0.72)] text-[#f5f3f0] duration-500 ease-[var(--ease-sheet)] data-open:zoom-in-90 data-closed:zoom-out-90 sm:max-h-[88dvh]"
         onEscapeKeyDown={(event) => { if (busy) event.preventDefault(); }}
         onInteractOutside={(event) => { if (busy) event.preventDefault(); }}
         onCloseAutoFocus={(event) => { event.preventDefault(); restoreFocus(); }}
       >
-        <SheetHeader className="shrink-0 gap-1 border-b px-5 pt-5 pb-3 pr-16">
-          <SheetTitle className="text-xl font-semibold tracking-tight">{title}</SheetTitle>
-          <SheetDescription>{description}</SheetDescription>
+        <SheetHeader className="shrink-0 gap-1 px-6 pt-6 pb-3 pr-16">
+          <SheetTitle className="text-[22px] font-medium tracking-[-0.01em] text-[#f5f3f0]">{title}</SheetTitle>
+          <SheetDescription className="text-white/65">{description}</SheetDescription>
         </SheetHeader>
         <SheetClose asChild>
-          <Button variant="ghost" size="icon" type="button" disabled={busy} className="absolute top-2 right-2 size-11 rounded-full" aria-label="Close">
+          <Button variant="ghost" size="icon" type="button" disabled={busy} className="absolute top-4 right-4 size-9 rounded-full bg-white/10 text-white hover:bg-white/15" aria-label="Close">
             <X aria-hidden="true" />
           </Button>
         </SheetClose>
-        <div className="min-h-0 overflow-y-auto overscroll-contain px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        <div className="min-h-0 overflow-y-auto overscroll-contain px-6 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
           {children}
         </div>
       </SheetContent>

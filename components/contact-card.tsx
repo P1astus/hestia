@@ -3,8 +3,8 @@ import type { Consent, Person, TicketStatus } from "@/types";
 import { formatDate } from "./format";
 import { Button } from "./ui/button";
 
-const linkClass = "inline-flex min-h-11 min-w-11 max-w-full items-center gap-2 rounded-md text-sm font-medium text-[#0055ad] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:text-[#91c5ff]";
-const contactButtonClass = "h-11 rounded-full px-4";
+const linkClass = "inline-flex min-h-11 min-w-11 max-w-full items-center gap-2 rounded-md text-sm font-medium text-brand-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:text-brand-text";
+const contactButtonClass = "h-10 px-4";
 const primaryContactButtonClass = `${contactButtonClass} dark:text-black hover:bg-[color-mix(in_oklch,var(--primary),black_10%)]!`;
 
 export function ContactCard({
@@ -19,8 +19,8 @@ export function ContactCard({
   consent: Consent | null;
 }) {
   return (
-    <div className="shadow-soft rounded-[14px] bg-card p-4 text-card-foreground">
-      <p className="font-semibold">{name}</p>
+    <div className="rounded-2xl border bg-card p-4 text-card-foreground">
+      <p className="font-medium">{name}</p>
       {consent ? (
         <>
           <div className="mt-1 flex flex-wrap gap-x-4">
@@ -60,8 +60,8 @@ export function TenantContactCard({ tenant, status, claim, unitLabel, senderName
   );
 
   return (
-    <section aria-label="Contact the tenant" className="shadow-soft space-y-3 rounded-[14px] border bg-card p-4 text-card-foreground">
-      <h3 className="font-semibold">Contact the tenant</h3>
+    <section aria-label="Contact the tenant" className="space-y-3 rounded-2xl border border bg-card p-4 text-card-foreground">
+      <h3 className="font-medium">Contact the tenant</h3>
       <div>
         <p className="text-sm font-medium wrap-anywhere">{tenant.name}</p>
         <p className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
@@ -84,7 +84,7 @@ export function TenantContactCard({ tenant, status, claim, unitLabel, senderName
       {emergency && <p className="text-sm text-muted-foreground">Possible emergency. Call {firstName} now.</p>}
       {needsHuman && (
         <p className="text-sm text-muted-foreground">
-          Our assistant couldn&apos;t tell what&apos;s wrong. Ask {firstName} for details; reltix assigns a company once it&apos;s clear.
+          Our assistant couldn&apos;t tell what&apos;s wrong. Ask {firstName} for details; Hestia assigns a company once it&apos;s clear.
         </p>
       )}
     </section>

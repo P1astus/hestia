@@ -60,7 +60,7 @@ export function OwnerInvoices({ ownerId, units, companies, people, lookupError, 
     if (invoice.payer !== "owner" || invoice.status !== "paid") return null;
     if (confirmId !== invoice.id) {
       return (
-        <Button variant="secondary" className="min-h-11" disabled={pendingId !== null} onClick={() => setConfirmId(invoice.id)}>
+        <Button variant="outline" size="sm" disabled={pendingId !== null} onClick={() => setConfirmId(invoice.id)}>
           Charge to tenant
         </Button>
       );
@@ -81,31 +81,31 @@ export function OwnerInvoices({ ownerId, units, companies, people, lookupError, 
   }
 
   return (
-    <section aria-labelledby="invoices-heading" className="space-y-3">
+    <section id="wallet" aria-labelledby="invoices-heading" className="scroll-mt-20 space-y-3">
       <div className="space-y-1">
-        <h2 id="invoices-heading" tabIndex={-1} className="scroll-mt-20 text-xl font-semibold tracking-tight">Repairs paid from your wallet</h2>
-        <p className="text-sm text-muted-foreground">centrix pays finished repairs from your wallet. Payment terms with the company are handled by reltix.</p>
+        <h2 id="invoices-heading" tabIndex={-1} className="scroll-mt-20 text-base font-medium">Paid from your wallet</h2>
+        <p className="text-sm text-muted-foreground">Hestia pays finished repairs from your wallet, with no commission for the company. You can pass a cost on to the tenant.</p>
       </div>
       {error ? <ErrorBlock message={error.message} onRetry={() => void Promise.all([invoices.mutate(), retryLookups()])} />
         : !rows || !units || !companies ? <LoadingBlock />
-        : !rows.length ? <EmptyState icon={<ReceiptText className="size-5" />} title="No invoices yet" description="Invoices will appear after repairs are completed." />
+        : !rows.length ? <EmptyState icon={<ReceiptText className="size-5" />} title="No invoices yet" description="Invoices will appear after repairs are completed" />
         : (
           <>
-            <div className="shadow-soft hidden overflow-hidden rounded-[14px] bg-card lg:block">
+            <div className="hidden overflow-hidden rounded-2xl border bg-card lg:block">
               <Table aria-label="Repair invoices">
-                <TableHeader className="bg-muted/45 [&_th]:px-3 [&_th:first-child]:pl-5">
+                <TableHeader className="[&_th]:h-11 [&_th]:px-3 [&_th]:text-xs [&_th]:font-medium [&_th]:text-muted-foreground [&_th:first-child]:pl-5">
                   <TableRow>
                     <TableHead>Unit</TableHead><TableHead>Company</TableHead><TableHead>Job date</TableHead>
                     <TableHead>Amount</TableHead><TableHead>Status</TableHead><TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody className="[&_td]:px-3 [&_td]:py-3 [&_td:first-child]:pl-5">
+                <TableBody className="[&_td]:px-3 [&_td]:py-3.5 [&_td:first-child]:pl-5 [&_tr]:transition-colors [&_tr:hover]:bg-white/[0.025]">
                   {rows.map(({ invoice, unit, company, tenant, date }) => (
                     <TableRow key={invoice.id}>
-                      <TableCell className="font-medium whitespace-normal">{unit}</TableCell>
+                      <TableCell className="whitespace-normal text-muted-foreground">{unit}</TableCell>
                       <TableCell className="whitespace-normal">{company}</TableCell>
                       <TableCell><time dateTime={date}>{formatDate(date)}</time></TableCell>
-                      <TableCell className="font-semibold tabular-nums"><Money value={invoice.amount_eur} /></TableCell>
+                      <TableCell className="tabular-nums"><Money value={invoice.amount_eur} /></TableCell>
                       <TableCell><WalletInvoicePill invoice={invoice} /></TableCell>
                       <TableCell className="whitespace-normal">{renderActions(invoice, tenant)}</TableCell>
                     </TableRow>
@@ -115,10 +115,10 @@ export function OwnerInvoices({ ownerId, units, companies, people, lookupError, 
             </div>
             <div className="grid gap-3 sm:grid-cols-2 lg:hidden">
               {rows.map(({ invoice, unit, company, tenant, date }) => (
-                <article key={invoice.id} className="shadow-soft min-w-0 space-y-3 rounded-[14px] bg-card p-4">
+                <article key={invoice.id} className="min-w-0 space-y-3 rounded-2xl border bg-card p-4">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="font-semibold wrap-anywhere">{unit}</h3>
-                    <Money value={invoice.amount_eur} className="font-semibold tabular-nums" />
+                    <h3 className="font-medium wrap-anywhere">{unit}</h3>
+                    <Money value={invoice.amount_eur} className="font-medium tabular-nums" />
                   </div>
                   <p className="text-sm wrap-anywhere text-muted-foreground">{company}</p>
                   <div className="flex flex-wrap items-center gap-2">

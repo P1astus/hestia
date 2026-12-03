@@ -377,7 +377,7 @@ export async function completeTicket(id: string, amount_eur: number): Promise<{ 
     t.invoice_id = invoice.id;
     t.status = "paid";
     event(t, "company", "invoiced", `Repair done. Invoice for €${invoice.amount_eur.toFixed(2)} linked to ${unit.label}.`, at);
-    event(t, "agent", "paid_from_wallet", `Paid from ${owner.name}'s centrix wallet.`, at);
+    event(t, "agent", "paid_from_wallet", `Paid from ${owner.name}'s wallet.`, at);
     return { ticket: t, invoice, owner };
   });
   void notify({ ticket_id: id, event: "invoiced", to: result.owner.email, message: `Repair finished, €${result.invoice.amount_eur.toFixed(2)} paid from your wallet.` });

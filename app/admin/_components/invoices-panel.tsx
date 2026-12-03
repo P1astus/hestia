@@ -44,7 +44,7 @@ export function InvoicesPanel() {
         <EmptyState icon={<ReceiptText />} title={payer ? "No invoices match this filter" : "No invoices yet"} />
       ) : (
         <>
-          <div className="shadow-soft hidden overflow-hidden rounded-[14px] bg-card lg:block">
+          <div className="hidden overflow-hidden rounded-2xl border bg-card lg:block">
             <Table aria-label="Repair invoices">
               <TableHeader className="bg-muted/45 [&_th]:px-3 [&_th:first-child]:pl-5">
                 <TableRow>
@@ -77,8 +77,8 @@ export function InvoicesPanel() {
               {shown.map((invoice) => (
                 <article key={invoice.id} className="space-y-2 p-4">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                    <h3 className="font-semibold wrap-anywhere">{addresses.get(invoice.property_id) ?? invoice.property_id}</h3>
-                    <Money value={invoice.amount_eur} className="font-semibold tabular-nums" />
+                    <h3 className="font-medium wrap-anywhere">{addresses.get(invoice.property_id) ?? invoice.property_id}</h3>
+                    <Money value={invoice.amount_eur} className="font-medium tabular-nums" />
                   </div>
                   <p className="text-sm wrap-anywhere text-muted-foreground">
                     {units.get(invoice.unit_id) ?? invoice.unit_id} · {names.get(invoice.company_id) ?? invoice.company_id}
