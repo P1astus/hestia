@@ -1,26 +1,26 @@
-# centrix Fix
+# Hestia
 
-When something breaks in a rented apartment, centrix Fix uses AI to understand the tenant’s report, lets them book the best-matched repair company in one tap once they pick a time, records payment from the owner’s centrix wallet, and asks the tenant to rate the company.
+**Repairs, done for you.** When something breaks in a rented apartment, the tenant writes one sentence. Hestia uses AI to understand it, lets the tenant book the best-matched repair company in one tap once they pick a time, records payment from the owner’s wallet, and asks the tenant to rate the company. Built for landlords and property managers.
 
-**Live:** https://centrix-fix.vercel.app · **Demo (all four views side by side):** https://centrix-fix.vercel.app/demo
+**Live:** https://centrix-fix.vercel.app (old hackathon URL) · **Demo (all four views side by side):** https://centrix-fix.vercel.app/demo
 
 ## Try the demo
 
 Open `/demo` at 1200 px wide or more to follow each action across the four views.
 
-1. **Report a cold apartment in `/tenant`.** As Lena, select **Report a problem** and enter “The heating is cold in every room.”
+1. **Report a cold apartment in `/tenant`.** As Sophie, tap **+** (report a problem) and enter “The heating is cold in every room.”
    AI triages the report as heating, and the matching code picks WarmHaus Heizungstechnik.
    Pick a time and select **Confirm booking** to agree to share the listed repair details.
-2. **Approve the €420 pump repair in `/owner`.** Open the separate pump-fault ticket already waiting for Maria.
-   Repairs estimated above €300 need owner approval. Approve it, have Lena pick and confirm a time in `/tenant`,
+2. **Approve the €420 pump repair in `/owner`.** Open the separate pump-fault ticket already waiting for Thomas.
+   Repairs estimated above €300 need owner approval. Approve it, have Sophie pick and confirm a time in `/tenant`,
    then select **Accept** in `/partner`.
-3. **Try the phone-partner call in `/tenant`.** As Lena, enter “The balcony door doesn't close properly anymore, the handle is loose.”
+3. **Try the phone-partner call in `/tenant`.** As Sophie, enter “The balcony door doesn't close properly anymore, the handle is loose.”
    The best match is Hauswerk Aachen, a partner that takes bookings by phone instead of an online calendar, so the AI voice agent calls it.
-   In the demo, the call goes to a teammate playing the company. The agreed times appear for Lena to choose.
-4. **Finish a repair and rate it.** In `/partner`, use WarmHaus’s green **Mark as done** on the seeded past radiator appointment
-   to see the invoice flow. For Lena’s newly booked job, use **Mark done**.
-   Confirm the amount with **Send invoice** and see the payment recorded against Maria’s wallet in `/owner`.
-   You can use **Charge to tenant** to forward the cost. Back in `/tenant`, send a 1–10 rating for Lena’s completed repair and watch WarmHaus’s score update.
+   In the demo, the call goes to a test phone with someone playing the company. The agreed times appear for Sophie to choose.
+4. **Finish a repair and rate it.** In `/partner`, use WarmHaus’s orange **Mark as done** on the seeded past radiator appointment
+   to see the invoice flow. For Sophie’s newly booked job, use **Mark done**.
+   Confirm the amount with **Send invoice** and see the payment recorded against Thomas’s wallet in `/owner`.
+   You can use **Charge to tenant** to forward the cost. Back in `/tenant`, send a 1–10 rating for Sophie’s completed repair and watch WarmHaus’s score update.
 5. **Clarify an unclear request in `/owner` or `/admin`.** Open the seeded “Something in the hallway seems wrong” ticket.
    Call or email the tenant from the ticket. Enter “The hallway radiator is cold” under **What’s the actual problem?** and select **Find the right company**.
    The app re-triages the report and matches it again. While a ticket needs a person, the owner or admin can assign any active company from the list grouped by trade. If the trade and location are known, **Search online** provides unverified suggestions.
@@ -31,11 +31,12 @@ Use **Reset demo** in `/demo` or `/admin` to restore the seed data.
 
 | Route | Who | What they do |
 |---|---|---|
+| `/` | Visitors | What Hestia does and links into each view. |
 | `/tenant` | Tenant, phone-first | Report a problem, track progress, book with consent, rate repairs, and pay forwarded invoices. |
 | `/partner` | Repair company | Accept booked jobs, mark work done, send an invoice, and see company ratings. |
 | `/owner` | Property owner | Approve estimates, clarify reports, see wallet-paid invoices, and forward charges to tenants. |
-| `/admin` | reltix operations | Review emergencies and unclear reports, assign companies, and inspect tickets, invoices, and company ratings. |
-| `/demo` | Judges and presenters | Follow the same tickets across all four views in one place. |
+| `/admin` | Hestia Operations | Review emergencies and unclear reports, assign companies, and inspect tickets, invoices, and company ratings. |
+| `/demo` | Presenters | Follow the same tickets across all four views in one place. |
 
 ## How it works
 
@@ -62,15 +63,15 @@ Availability → partner calendar, or a voice-agent call to a partner that books
   above 0.4, at least three reviews are above 6, and good reviews (above 5) are at least as numerous as bad ones (below 5).
 - **Consent.** The partner view shows tenant contact details, the full address, and access notes only after the tenant
   confirms the booking and agrees to share those fields. The app records what was shared, when, and through which channel.
-- **Business model.** Owners pay a subscription. centrix takes no commission from anyone. reltix finance handles payment terms, such as 30 days, and accounting. The app shows invoice payment status.
+- **Business model.** Owners pay a subscription. Hestia takes no commission from repair companies. Payment terms, such as 30 days, and accounting stay with the owner’s own finance process. The app shows invoice payment status.
 - **Numbers.** Code computes estimates, distances, match scores, and company ratings from stored data and user input.
   AI confidence comes from a validated numeric field and is formatted by code. Model prose supplies none of those figures.
 
 ## Connector for the next partner
 
 - **Phone only.** Provide a staffed dispatch number that can offer and confirm appointment times.
-- **Calendar.** Provide availability and job endpoints backed by the company’s calendar so centrix can offer times and book the selected slot.
-- **Full API.** Add signed status webhooks and invoice data so centrix can update the ticket and link the invoice to the unit.
+- **Calendar.** Provide availability and job endpoints backed by the company’s calendar so Hestia can offer times and book the selected slot.
+- **Full API.** Add signed status webhooks and invoice data so Hestia can update the ticket and link the invoice to the unit.
 
 The [connector spec](docs/connector-spec.md) defines the three levels and the data each partner provides.
 
@@ -132,11 +133,10 @@ npm run typecheck && npm run lint && npm test && npm run build
 - [API contract](docs/contract.md)
 - [Connector spec](docs/connector-spec.md)
 - [Voice agent](docs/voice-agent.md)
-- [UI plan](docs/ui-plan.md)
-- [Pitch video and transcript](docs/pitch-video.md)
+- [Design system](DESIGN.md) and [product context](PRODUCT.md)
+- [Business ideas](docs/business-ideas.md)
+- Hackathon history: [UI plan](docs/ui-plan.md), [pitch video and transcript](docs/pitch-video.md)
 
-## Team
+## Origin
 
-Antoni Potrykowski (P1astus), Arman Kataria (armaNKataria), Timo Aavila (Tropimatico), and Valentin Nagel (valoi2). MAIN Summit & AI Hackathon 2026, Maastricht.
-
-reltix track · “Plug a Partner into centrix”
+Hestia started as “centrix Fix” at the MAIN Summit & AI Hackathon 2026 in Maastricht (reltix track, “Plug a Partner into centrix”, 3rd place), built by Antoni Potrykowski, Arman Kataria, Timo Aavila and Valentin Nagel. It is now developed by Antoni Potrykowski (P1astus) as a solo project.
