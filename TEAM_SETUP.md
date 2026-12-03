@@ -1,10 +1,10 @@
-# Team MAIN 08: setup in 5 minutes (Antoni, Arman, Timo, Valentin)
+# Hestia: setup in 5 minutes
 
 Read [CLAUDE.md](CLAUDE.md) for how we work. This page is just what you need to start.
 
 ## 1. Get the repo
 ```bash
-git clone https://github.com/P1astus/OPENAI-HACKATHON-BOBS-67-TEAM.git main-hackathon && cd main-hackathon
+git clone https://github.com/P1astus/hestia.git && cd hestia
 cp .env.example .env.local      # then paste the keys the team shares (or leave blank for now)
 ```
 Install dependencies and start the dev server at http://localhost:3000.
@@ -39,7 +39,7 @@ git push -u origin feat/<your-area>        # then open a Pull Request into main
 - Conflict? Stop and ask. It means two people touched one file.
 
 ## 4. Deploy
-The [live app](https://centrix-fix.vercel.app) was deployed from the Vercel CLI. From a checkout linked to the team’s Vercel project, run `vercel --prod` to deploy production. Configure the server variables from [`.env.example`](.env.example) in the Vercel project settings and use Upstash Redis for shared state. [Vercel CLI deploy reference](https://vercel.com/docs/cli/deploy)
+The [live app](https://hestia-repairs.vercel.app) is deployed from the Vercel CLI. From a clean checkout of `main` linked to the Vercel project, run `vercel --prod` to deploy production. Configure the server variables from [`.env.example`](.env.example) in the Vercel project settings and use Upstash Redis for shared state. [Vercel CLI deploy reference](https://vercel.com/docs/cli/deploy)
 
 ## 5. Key times
 Fri 09:00 check-in, Ad Fundum · 09:10 Meeting Area F · 11:00 challenge reveal · 13:30 sprint in room 0.001, Grote Gracht 80–82 · **Sat 10:30 submission deadline** · 11:00 re-check-in, Sint Janskerk · 15:00 Grand Finale pitches.

@@ -2,7 +2,7 @@
 
 **Repairs, done for you.** When something breaks in a rented apartment, the tenant writes one sentence. Hestia uses AI to understand it, lets the tenant book the best-matched repair company in one tap once they pick a time, records payment from the owner’s wallet, and asks the tenant to rate the company. Built for landlords and property managers.
 
-**Live:** https://centrix-fix.vercel.app (old hackathon URL) · **Demo (all four views side by side):** https://centrix-fix.vercel.app/demo
+**Live:** https://hestia-repairs.vercel.app · **Demo (all four views side by side):** https://hestia-repairs.vercel.app/demo
 
 ## Try the demo
 

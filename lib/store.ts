@@ -14,9 +14,8 @@ export type { State, VoiceAttempt } from "./seed";
  * - Otherwise: a module-level copy in memory (local dev).
  * Read-modify-write per request; fine at demo scale.
  */
-// Storage keys keep their original names so existing deployments keep their data.
-const KEY = "centrix:state";
-const LOCK_KEY = "centrix:lock";
+const KEY = "hestia:state";
+const LOCK_KEY = "hestia:lock";
 const REDIS_TIMEOUT_MS = 5_000;
 const LOCK_TTL_MS = 8_000;
 const LOCK_WAIT_MS = 6_000;

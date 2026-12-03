@@ -8,7 +8,7 @@ Context for Claude Code. Read fully before changing anything.
 
 **Goal:** pitch it to large rental companies in Poland and Germany. The next area is move-in setup: internet, energy, insurance and registration handled before the tenant arrives. See [docs/business-ideas.md](docs/business-ideas.md).
 
-Repo: https://github.com/P1astus/OPENAI-HACKATHON-BOBS-67-TEAM · Live: https://centrix-fix.vercel.app (still the old hackathon URL)
+Repo: https://github.com/P1astus/hestia · Live: https://hestia-repairs.vercel.app (the old https://centrix-fix.vercel.app still works and is where the ElevenLabs voice webhook points)
 
 ## 1. Product rules
 These hold everywhere and are part of the pitch:
@@ -23,7 +23,7 @@ Users: tenant (phone), owner or landlord, repair partner, Hestia operations. Pro
 ## 2. How we work (solo)
 - **No pull requests or reviews.** Antoni works alone, so the old team rules (file owners, one reviewer per PR) no longer apply.
 - **Work on a branch.** Use `feat/<area>` or `fix/<area>` with small commits, and merge into `main` when the change is done and checked.
-- **`main` is what Vercel deploys.** Merging or pushing to `main` changes the live site, so Claude asks Antoni before every push and every merge into `main`.
+- **Deploys are manual.** The Vercel project (`centrix-fix`) is not connected to GitHub. Production is deployed with `npx vercel --prod` from a clean checkout of `main` (a git worktree, so uncommitted files and `.env.local` never upload). Claude asks Antoni before every push, merge into `main` and deploy.
 - **Commit only when asked.** Never force-push or rewrite pushed history.
 - **Look before building.** Show a rendered mock or screenshot (and open it in a browser window) before any big visual change.
 - **Before every merge**, these must pass: `npm run typecheck && npm run lint && npm test && npm run build`.
@@ -65,6 +65,6 @@ Users: tenant (phone), owner or landlord, repair partner, Hestia operations. Pro
   - [Connector spec](docs/connector-spec.md) (what any partner must provide)
   - [Business ideas](docs/business-ideas.md)
 
-**Still on the old name:** the README, the Vercel URL, the repo name and the Redis key prefixes say centrix. The keys are kept on purpose so stored data still loads.
+**Still on the old name:** the Vercel project id `centrix-fix`, the old URL (kept as an alias for the voice webhook) and the ElevenLabs agent prompt. Redis keys are `hestia:state` / `hestia:lock`.
 
 **Hackathon history:** [docs/task-split.md](docs/task-split.md), [docs/prompts/](docs/prompts/), [docs/pitch-video.md](docs/pitch-video.md) and [docs/ui-plan.md](docs/ui-plan.md) record the hackathon and are not current plans. The old starter app is in git history (commits `4652e83` and `1fdf803`).
