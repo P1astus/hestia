@@ -1,112 +1,70 @@
-# MAIN 08: hackathon playbook
+# Hestia: project guide
 
-Context for Claude Code and teammates. Read fully before changing anything.
+Context for Claude Code. Read fully before changing anything.
 
-**Status (Sat Nov 21):** centrix Fix is the working repair-matching prototype for the **reltix track, “Plug a Partner into centrix”** (section 3a). The [live demo](https://centrix-fix.vercel.app/demo) shows tenant, partner, owner and reltix operations together. See the [README](README.md) for setup and the demo walkthrough, and the [system design](docs/system-design.md) for the final workflow and product decisions.
+**What it is:** Hestia handles repairs for landlords and property managers. A tenant writes one sentence about what's broken, and Hestia gets a company booked, the job paid from the owner's wallet, and the company rated. The tenant fills in no forms.
 
-Repo: https://github.com/P1astus/OPENAI-HACKATHON-BOBS-67-TEAM
+**Status (Dec 2026):** solo project, owned and run by Antoni Potrykowski (GitHub: P1astus). It started as "centrix Fix" at the MAIN Maastricht hackathon in Nov 2026 (reltix track, 3rd place). It has since been renamed Hestia, given a new design, and decoupled from reltix's brand and data.
 
-## 1. Event & schedule: MAIN Summit & AI Hackathon 2026 (Maastricht, "Where every field meets AI")
-Largest student-led AI hackathon in the Netherlands.
+**Goal:** pitch it to large rental companies in Poland and Germany. The next area is move-in setup: internet, energy, insurance and registration handled before the tenant arrives. See [docs/business-ideas.md](docs/business-ideas.md).
 
-| When | What |
-|---|---|
-| Fri Nov 20, 09:00–09:10 | Mandatory check-in at Ad Fundum (Tongersestraat 53, SBE) + claim sponsor credits |
-| Fri 09:10 | Team meets at Meeting Area F, Mensa |
-| Fri 11:00–13:00 | Opening Ceremony, OpenAI keynote (Immanuel Schwall, AI Deployment Engineer) + **Official Challenge Reveal** |
-| Fri 13:30–18:00 | Core sprint, room **0.001, Grote Gracht 80–82**; continues off-campus overnight |
-| **Sat Nov 21, 10:30** | **HARD SUBMISSION DEADLINE**: working prototype + deployed live URL + pitch |
-| Sat 11:00–11:45 | Mandatory re-check-in, Sint Janskerk (Vrijthof) |
-| Sat 12:00–15:00+ | Main stage keynotes (Microsoft NL, High-Tech Gründerfonds, OpenAI alumnus Michael Aring) |
-| Sat 15:00+ | **Grand Finale** live stage pitches (projector at Sint Janskerk) |
+Repo: https://github.com/P1astus/OPENAI-HACKATHON-BOBS-67-TEAM · Live: https://centrix-fix.vercel.app (still the old hackathon URL)
 
-## 2. Team
-Antoni Potrykowski, Arman Kataria, Timo Aavila, Valentin Nagel. GitHub: P1astus (Antoni Potrykowski, repo owner), armaNKataria (Arman Kataria), Tropimatico (Timo Aavila), valoi2 (Valentin Nagel); who does what is in [docs/task-split.md](docs/task-split.md). Four equal members, no team lead. Decisions are made together; roles are agreed at kickoff (section 4) and can change.
+## 1. Product rules
+These hold everywhere and are part of the pitch:
+- **The formula picks the company, not the AI.** The AI only reads the report. A deterministic score chooses the company: 50% reviews, 30% price and 20% distance, with partners first.
+- **Consent before sharing.** The tenant's contact details and address go to a company only after the tenant agrees.
+- **"I can't tell" instead of guessing.** Unclear reports go to a person (the owner or operations), not to a guessed trade.
+- **Numbers come from code.** Money, scores, hours and distances are never taken from model text.
+- **People stay in control.** Repairs over €300 need the owner's approval, and bad ratings drop a company from matching.
 
-## 3. Sponsors & what the jury rewards
-Credits: **OpenAI** (models, tool calling, structured outputs), **ElevenLabs** (voice), **n8n Cloud Pro** (real actions via webhooks). Using all three is optional; use each only where it makes the product better.
-Jury = OpenAI engineers + VCs + enterprise executives. Judging criteria published by OpenAI for its own events: technical implementation, design and user experience, potential impact, quality of the idea. What we aim for:
-1. **A demo that runs end to end.** The biggest score difference in what judges report. A working narrow demo beats an ambitious one on slides.
-2. **One clear sentence** that says what it is and for whom, said first.
-3. **A real agent**, not a chat wrapper: multi-step work, explicit tool calls, self-checking, steps visible on screen.
-4. **Business value in numbers** that come from deterministic code, never from model text (hours saved, EUR saved, confidence), plus risks and honest limits.
-5. **Human in control and grounded answers**: ask for confirmation when unsure; say "I can't tell" rather than guess.
-6. **A specific user and workflow**, not "AI for everyone".
+Users: tenant (phone), owner or landlord, repair partner, Hestia operations. Product context is in [PRODUCT.md](PRODUCT.md), and the look is in [DESIGN.md](DESIGN.md).
 
-## 3a. Our track: reltix "Plug a Partner into centrix"
-reltix manages properties and builds **centrix**, the platform where its property managers and AI agents work. The task: pick one service partner and plug it into centrix, so that a moment in a property's life ends in a finished result (signed contract, completed repair) with zero forms for the resident.
+## 2. How we work (solo)
+- **No pull requests or reviews.** Antoni works alone, so the old team rules (file owners, one reviewer per PR) no longer apply.
+- **Work on a branch.** Use `feat/<area>` or `fix/<area>` with small commits, and merge into `main` when the change is done and checked.
+- **`main` is what Vercel deploys.** Merging or pushing to `main` changes the live site, so Claude asks Antoni before every push and every merge into `main`.
+- **Commit only when asked.** Never force-push or rewrite pushed history.
+- **Look before building.** Show a rendered mock or screenshot (and open it in a browser window) before any big visual change.
+- **Before every merge**, these must pass: `npm run typecheck && npm run lint && npm test && npm run build`.
 
-Our solution has to:
-1. **Detect the moment**: when and for whom the service is needed.
-2. **Hand over context**: prefill what the partner needs from centrix.
-3. **Hold the conversation** in a fitting channel. At least one channel must reach the resident directly.
-4. **Close the loop**: keep everyone updated, then link the result (appointment, invoice) back to the property.
+## 3. Engineering and security
+- **Secrets stay on the server.** Put them in environment variables only, never prefix keys with `NEXT_PUBLIC_`, never log or print key values, and never commit `.env.local`. Check `git status` before every commit.
+- **Validate everything from outside:** model output, request bodies and webhook payloads.
+- **Every external call gets a timeout and a fallback**, so one failing service (OpenAI, ElevenLabs, Twilio, Redis) can't break the app.
+- **Keep it simple:** seed data in JSON/TS files, Upstash Redis for shared state on Vercel, no database server and no login yet.
+- **Next.js 16 is recent.** Check its bundled or official docs before using an unfamiliar API.
+- **Never POST to the live site from scripts or tests.** A balcony or phone-partner ticket there places a real phone call.
+- **Run locally without live keys:**
+  - set the `ELEVENLABS_*`, `KV_*`, `UPSTASH_*` and `VOICE_*` variables to empty strings
+  - point `OPENAI_BASE_URL` at the local fixture `scripts/video/dry-triage.mjs` (port 3156)
+  - run `npm run build && npx next start -p 3155`
+  - use `localhost`, not `127.0.0.1`
 
-What we hand in:
-- **A working demo of one flow:** event → resident reached → partner gets the job → result shows on the unit.
-- **A partner connector spec:** what any partner must provide to plug in.
+## 4. Current code
+- **Stack:** Next.js 16 App Router, TypeScript, Tailwind v4, shadcn/ui and SWR polling. Vitest covers the main workflow and parsing.
+- **Screens:**
+  - `app/tenant` (liquid-glass phone app)
+  - `app/owner`
+  - `app/partner`
+  - `app/admin` (Hestia Operations)
+  - `/demo` (all four side by side)
+  - `/` (home page)
+- **Shared UI** lives in `components/`. The brand name lives only in `lib/brand.ts`.
+- **Logic** (`app/api/` and `lib/`):
+  - triage with OpenAI
+  - partner-first matching
+  - consent and booking
+  - simulated wallet payment
+  - rating
+  - `parseAmount` for invoice amounts
+- **Phone booking:** ElevenLabs Agents and Twilio call partners without an online calendar. See [docs/voice-agent.md](docs/voice-agent.md). The agent prompt lives in the ElevenLabs dashboard and may still say "centrix".
+- **Docs:**
+  - [System design](docs/system-design.md)
+  - [API contract](docs/contract.md)
+  - [Connector spec](docs/connector-spec.md) (what any partner must provide)
+  - [Business ideas](docs/business-ideas.md)
 
-There is no reltix data or API. We make our own JSON data and state our assumptions.
+**Still on the old name:** the README, the Vercel URL, the repo name and the Redis key prefixes say centrix. The keys are kept on purpose so stored data still loads.
 
-reltix judging (this decides the track prize):
-
-| Criterion | Weight |
-|---|---|
-| Demo works end to end | 30% |
-| User experience for resident, partner and property manager | 25% |
-| Feasibility and realism (data, consent, privacy, partner side) | 20% |
-| Connector spec generic enough for the next partner | 15% |
-| Clear reason for this partner and this moment | 10% |
-
-## 4. How we work
-**Kickoff (Fri 13:30, first 30–60 min, before any code).** Write down in one place:
-- The problem and the specific user, in one sentence each.
-- Our one-sentence pitch ("this is a tool that does X for Y").
-- The demo path: one short flow, 2 minutes or less, that we build everything toward.
-- The tech stack, chosen for the fastest route to a live URL (for example Next.js + Vercel). Set it up in one commit on `main`, then branch from it.
-- Who owns what (one owner per file or area, to avoid conflicts), and who prepares the pitch in parallel.
-- Must-have vs nice-to-have. Nice-to-haves go on the "what's next" slide, not into code.
-
-**Build.**
-- Get one end-to-end path running by early evening, then improve it. Do not extend it.
-- Test with realistic inputs every hour or so. Pick the scenarios that work reliably and demo only those.
-- Mock only things outside the core. Never fake the core product.
-- Team planning talk around 19:00: who sleeps when, who works on what, when we regroup. Stagger sleep; before sleeping, leave notes on what is done and blocked.
-- Deploy a working version to a live URL on Friday evening, then redeploy as it improves.
-- Stuck for 20 minutes: say so in the team chat.
-
-**Finish (proposed times, adjust together).**
-- Sat ~07:30: feature freeze. Only fixes after this.
-- Sat 07:30–10:00: end-to-end test, record a 60-second screen capture of a good run as a backup, rehearse the pitch out loud with a timer, check the live URL from a clean browser.
-- Submit by ~10:00, with 30 minutes of margin before 10:30.
-
-**Pitch.**
-- One person works on the pitch from early on, not at the end; everyone still speaks a little.
-- Open with the one sentence. Problem, demo, result in numbers, honest limits, "what's next".
-- Practise on people who resemble the jury (mentors, sponsor staff) and fix what they point out.
-- Prepare an honest answer to "what breaks first?".
-- Backups in order: live demo, recorded run, offline demo mode if the product has one.
-
-## 5. Git workflow
-- One branch per person or area, named `feat/<area>`. Small, frequent commits.
-- Pull latest `main` before starting and before pushing. Never push to `main` directly; never force-push.
-- Anyone can merge a PR into `main` once one other teammate has reviewed it. `main` must always work.
-- Need a change in a file someone else owns? Ask them; don't edit it.
-- A conflict means two people touched one file: stop and ask.
-
-## 6. Engineering & security rules
-- Secrets only via environment variables on the server. Never prefix keys with `NEXT_PUBLIC_`, never log or print key values, never commit `.env.local`. Check `git status` before every commit.
-- Validate anything external (model output, request bodies) before using it.
-- Numbers shown to users (money, hours, scores) come from deterministic code, not model text.
-- Every external call needs a timeout and a fallback so one failing service cannot crash the demo.
-- Keep it simple. Our company list, apartments and reviews live in seed JSON files (or one small store if serverless state gets lost). No real database server and no login.
-- Before every merge these must pass: `npm run typecheck && npm run lint && npm run build`.
-- If we use a framework that changed recently (for example Next.js), check its bundled or official docs before using unfamiliar APIs.
-
-## 7. Current code
-- Next.js 16 App Router, TypeScript, Tailwind v4, shadcn/ui and SWR polling power the four views in `app/` and the combined `/demo`.
-- `app/api/` and `lib/` implement triage with OpenAI, partner-first matching, consent and booking, simulated wallet payment, and rating. ElevenLabs Agents and Twilio handle phone availability. Upstash Redis shares state on Vercel, and Vitest covers the main workflow.
-- [System design](docs/system-design.md), [UI plan](docs/ui-plan.md) and [API contract](docs/contract.md) describe the app. [Connector spec](docs/connector-spec.md) covers partner integration and [voice agent](docs/voice-agent.md) covers the phone flow.
-- [Task split](docs/task-split.md) and [task prompts](docs/prompts/) record Friday’s assignments. [Pitch video](docs/pitch-video.md) documents the final recording.
-
-The old starter app (agent loop, dashboard, n8n workflow, `/pivot` and `/preflight` skills) and its project setup were deleted. They are still in git history (commits `4652e83` and `1fdf803`) if a piece is ever useful, but we do not build on them.
+**Hackathon history:** [docs/task-split.md](docs/task-split.md), [docs/prompts/](docs/prompts/), [docs/pitch-video.md](docs/pitch-video.md) and [docs/ui-plan.md](docs/ui-plan.md) record the hackathon and are not current plans. The old starter app is in git history (commits `4652e83` and `1fdf803`).
