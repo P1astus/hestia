@@ -1,16 +1,18 @@
-# centrix Fix voice agent handover
+# Hestia voice agent handover
+
+> The voice webhook still uses `centrix-fix.vercel.app`, the old domain kept for the voice webhook. The app itself runs at hestia-repairs.vercel.app.
 
 ## 1. What it does and when it runs
 
-The centrix Fix voice agent calls a repair company to collect appointment times and sends those times to the app for the tenant to choose. It runs when the matched company takes bookings by phone instead of an online calendar (for example the partner Hauswerk Aachen), after owner approval if the estimate exceeds €300. Automatic matching falls back to non-partners only when no eligible partner fits. The demo uses the voice path for non-partners and simulated slots for calendar partners.
+The Hestia voice agent calls a repair company to collect appointment times and sends those times to the app for the tenant to choose. It runs when the matched company takes bookings by phone instead of an online calendar (for example the partner Hauswerk Aachen), after owner approval if the estimate exceeds €300. Automatic matching falls back to non-partners only when no eligible partner fits. The demo uses the voice path for non-partners and simulated slots for calendar partners.
 
 ## 2. Call flow
 
-1. **App.** centrix Fix selects a company for the phone path and records `calling_company`. The ticket waits for a result with `proposed_slots: []`.
+1. **App.** Hestia selects a company for the phone path and records `calling_company`. The ticket waits for a result with `proposed_slots: []`.
 2. **ElevenLabs outbound call.** The server sends the call context to ElevenLabs, which dials through Twilio. If `VOICE_TEST_TO_NUMBER` is set, every call goes to the teammate playing the company.
 3. **Conversation.** The agent explains the repair, asks for concrete times, and repeats each weekday, date and local start time for confirmation. It aims for two or three slots and accepts one.
 4. **`submit_slots`.** The agent submits the confirmed start times in UTC and a one-sentence summary, then ends the call. For a refusal or a fully booked company it sends `slots: []`. On an answering machine it leaves no message, sends `slots: []` with the summary `Answering machine, no slots`, and ends the call.
-5. **centrix Fix API.** The webhook validates the result, normalizes and deduplicates the times, drops past or already booked times, and stores up to three sorted `proposed_slots`. If no usable times remain, or if the outbound request fails, the ticket moves to `needs_human` for the property manager.
+5. **Hestia API.** The webhook validates the result, normalizes and deduplicates the times, drops past or already booked times, and stores up to three sorted `proposed_slots`. If no usable times remain, or if the outbound request fails, the ticket moves to `needs_human` for the property manager.
 6. **Tenant.** The tenant picks a proposed slot with one tap and confirms it in the app. The app schedules the repair and records consent for the data shared with the company.
 
 If any of `ELEVENLABS_API_KEY`, `ELEVENLABS_AGENT_ID`, `ELEVENLABS_PHONE_NUMBER_ID` or `VOICE_WEBHOOK_SECRET` is missing, the app simulates the call and labels it in the ticket timeline.
@@ -22,7 +24,7 @@ These settings and the prompt are a setup template. The agent prompt and setting
 | Setting | Value |
 | --- | --- |
 | Platform | ElevenLabs Agents Platform |
-| Agent name | centrix repair booking |
+| Agent name | Hestia repair booking (the dashboard may still show the old name) |
 | Agent ID | `<ELEVENLABS_AGENT_ID>` |
 | LLM | `gpt-4.1` |
 | Temperature | `0.2` |
@@ -35,13 +37,13 @@ These settings and the prompt are a setup template. The agent prompt and setting
 
 ### First message
 
-> Hello, this is the booking assistant from reltix property management. Am I speaking with {{company_name}}? Do you have a minute to book a repair job?
+> Hello, this is the booking assistant from Hestia property management. Am I speaking with {{company_name}}? Do you have a minute to book a repair job?
 
 ### System prompt
 
 ```text
 # Role
-You are the booking assistant of reltix property management. You call a repair company to collect appointment times for a repair in a rented apartment. You speak English for this demo. Be polite, calm, brief and concrete. Keep the whole call under 2 minutes.
+You are the booking assistant of Hestia property management. You call a repair company to collect appointment times for a repair in a rented apartment. You speak English for this demo. Be polite, calm, brief and concrete. Keep the whole call under 2 minutes.
 
 # The job (filled in for each call)
 - Company you are calling: {{company_name}}
@@ -66,7 +68,7 @@ Get 2 to 3 concrete appointment start times (day + start time) when the company 
 - If the company cannot do the job, is fully booked, or is not interested: thank them, call submit_slots with an empty slots list and a short summary, then end the call.
 - If you reach voicemail or an answering machine: do not leave any details. Call submit_slots with an empty slots list and the summary "Answering machine, no slots", then end the call.
 - Never invent times the company did not say. Never call submit_slots more than once.
-- If the person asks who you are: you are an AI assistant calling on behalf of reltix property management.
+- If the person asks who you are: you are an AI assistant calling on behalf of Hestia property management.
 ```
 
 ## 4. Dynamic variables
@@ -168,7 +170,7 @@ The provider response has `success` (boolean), `message` (string), and optional 
 ## 7. Privacy and consent
 
 - Before consent, the call shares the repair summary and the building's street address and postcode. The unit, floor, tenant name, phone number, email and access notes stay private. The app passes this context and scheduling metadata to ElevenLabs. The prompt instructs the agent to omit personal details from the spoken summary.
-- If asked for the tenant's name, phone, email, floor or access notes, the agent declines and explains that contact details are shared after the tenant confirms a slot in the app. If asked who is calling, it says it is an AI assistant calling on behalf of reltix property management.
+- If asked for the tenant's name, phone, email, floor or access notes, the agent declines and explains that contact details are shared after the tenant confirms a slot in the app. If asked who is calling, it says it is an AI assistant calling on behalf of Hestia property management.
 - The partner view shows tenant name, phone number, full address and access notes after the tenant confirms a slot and consents to those fields in the app. The ticket records which fields the tenant agreed to share, when, and through which channel. The prototype's booking notification to the company contains the appointment time. [Ticket flow](../lib/flow.ts)
 - On an answering machine, the agent leaves no message.
 
@@ -248,4 +250,4 @@ curl -i -X POST 'https://centrix-fix.vercel.app/api/agent/voice-result' \
 
 Any voice or booking provider can use the eight inputs in section 4. The app supplies the company and ticket IDs, the repair summary and location, the preferred time window, the current date, and the local timezone. A phone provider also needs a destination number. Keep tenant contact details and access notes behind the app's confirmation and consent step.
 
-Return the original IDs, up to three confirmed UTC start times, and a one-sentence outcome by authenticated `POST /api/agent/voice-result`. Send an empty array when the provider cannot offer a time so a property manager can take over. The app validates and stores proposed times, and the tenant makes the booking decision in centrix Fix. ElevenLabs and Twilio are specific to this demo. The request shape and ticket state rules are shared. [Voice-result contract and behaviour notes](./contract.md)
+Return the original IDs, up to three confirmed UTC start times, and a one-sentence outcome by authenticated `POST /api/agent/voice-result`. Send an empty array when the provider cannot offer a time so a property manager can take over. The app validates and stores proposed times, and the tenant makes the booking decision in Hestia. ElevenLabs and Twilio are specific to this demo. The request shape and ticket state rules are shared. [Voice-result contract and behaviour notes](./contract.md)

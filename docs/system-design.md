@@ -1,24 +1,24 @@
-# System design: repair matching for centrix (reltix challenge)
+# System design: repair matching
 
 Compiled from the whiteboard session, Fri Nov 20.
 
-> **Update (Sat Nov 21, after reltix feedback):** the focus is working with **partner companies**. The voice agent collects times from **partners that take bookings by phone** (e.g. Hauswerk Aachen). Calendar partners offer times from simulated calendars. The voice agent also handles the automatic fallback when only a non-partner fits.
+> **Update (Sat Nov 21):** the focus is working with **partner companies**. The voice agent collects times from **partners that take bookings by phone** (e.g. Hauswerk Aachen). Calendar partners offer times from simulated calendars. The voice agent also handles the automatic fallback when only a non-partner fits.
 
 ## 1. In one sentence
-When something breaks in an apartment, we find the best company to fix it, book the appointment with the tenant, pay for the finished repair from the owner's centrix wallet, and use the tenant's rating to improve future matches.
+When something breaks in an apartment, we find the best company to fix it, book the appointment with the tenant, pay for the finished repair from the owner's Hestia wallet, and use the tenant's rating to improve future matches.
 
 ## 2. Who uses it
 | Who | What they see |
 |---|---|
 | **Tenant** | Report a problem, confirm the appointment, see the status, rate the job (1–10). Sees an invoice only if the owner forwards it. |
-| **Home owner** | Dashboard with urgent, upcoming and done repairs. Sees invoices paid from their centrix wallet and can charge a repair to the tenant. Approves estimates over €300 and can clarify reports or assign a company. |
-| **Property manager / us (reltix)** | All tickets and invoices, partner list, potential partners, removed companies. Handles emergencies, unclear reports and cases with no match. |
+| **Home owner** | Dashboard with urgent, upcoming and done repairs. Sees invoices paid from their Hestia wallet and can charge a repair to the tenant. Approves estimates over €300 and can clarify reports or assign a company. |
+| **Property manager and Hestia operations** | All tickets and invoices, partner list, potential partners, removed companies. Handles emergencies, unclear reports and cases with no match. |
 | **Repair company** | Offers times from a calendar or by phone, accepts booked jobs, marks repairs done and submits the invoice amount. |
 
 ## 3. Business model
 - **The owners' subscription** is the service's only source of revenue.
 - **No commission from anyone.** Partners and non-partners pay us nothing, and we take no cut of their invoices. The company bills the job at its normal price.
-- **centrix manages the owner's wallet.** Finished repairs are paid from that wallet automatically. reltix finance handles settlement terms, such as 30 days, and accounting. The product displays payment status.
+- **Hestia manages the owner's wallet.** Finished repairs are paid from that wallet automatically. The client's finance team handles settlement terms, such as 30 days, and accounting. The product displays payment status.
 - **Why partners still join:** steady jobs with no marketing cost, scheduling through their calendar or over the phone, and prefilled repair context.
 
 ## 4. Two kinds of companies
@@ -28,7 +28,7 @@ When something breaks in an apartment, we find the best company to fix it, book 
 ## 5. The flow, step by step
 1. **Tenant reports a problem**, for example "the heating doesn't work".
 2. **Triage.** Safety keywords such as gas, flooding or no power in the whole flat route to emergency review before any model call. OpenAI classifies the trade and urgency and returns confidence and a short summary. Emergencies, unclear trades and confidence below 0.7 go to a person. If the model is unavailable, new reports go to a person with a labelled keyword fallback.
-3. **Check partners first.** If a partner covers this trade and area, go to step 5.
+3. **Check the building's contracted companies, then partners.** If one of them covers this trade and area, go to step 5 (section 8).
 4. **No partner fits → check eligible non-partners** in the directory. If none fit, send the ticket to a property manager.
 5. **Pick the best company** with a fixed formula (section 6), not an AI guess.
 6. **Owner approval.** If the expected cost is over **€300**, the owner approves with one click first. At €300 or below, the flow proceeds to availability.
@@ -37,8 +37,8 @@ When something breaks in an apartment, we find the best company to fix it, book 
    - Phone-booking partner or non-partner fallback: the **AI voice agent calls** and collects times for the tenant to choose from.
 8. **Tenant picks and confirms a time.** A failed call start or an empty set of usable times goes to human review.
 9. **Connect tenant and company.** The partner view shows tenant contact details, the full address and access notes according to the consent recorded on booking. The record stores the fields, time and channel.
-10. **Work is done.** The company marks it done and sends the invoice amount. A scheduled job past its appointment time shows a green **Mark as done** button.
-11. **centrix links the invoice to the apartment and pays it immediately from the owner's wallet.** The owner can charge the cost to the tenant, for example when the tenant caused the damage. The demo records wallet payment through invoice status and timeline events. Forwarding records a wallet refund and gives the tenant an unpaid invoice they can pay in the demo.
+10. **Work is done.** The company marks it done with the invoice amount and at least one photo of the finished work (section 9). A scheduled job past its appointment time shows a green **Mark as done** button.
+11. **Hestia links the invoice to the apartment. Running costs are paid at once from the owner's wallet.** Other cost types go to the developer (warranty), the building insurance or the tenant instead (section 14). The owner can charge a running-cost repair to the tenant, for example when the tenant caused the damage. The demo records wallet payment through invoice status and timeline events. Forwarding records a wallet refund and gives the tenant an unpaid invoice they can pay in the demo.
 12. **Tenant rates the repair** in the app on a 1–10 scale.
 13. **Rating update** (section 7). The score affects future matching and removal.
 
@@ -103,10 +103,97 @@ A company with reviews 7, 7, 7, 1, 1, 1 has three ratings above 6 and as many go
 | 7, 7, 7, 1, 1, 1 | -0.25 | Neutral | Does not qualify |
 | 3, 2, 4, 3, 2 | -0.55 | Bad | Removed |
 
-## 8. What is realistic in 24 hours
+## 8. Contracted companies first
+
+A building can have framework contracts with repair companies. The property lists them as `contracted_company_ids`. Matching tries three pools in order and uses the first one with an eligible company:
+
+1. **Contracted**: the building's companies that cover the trade and are within their service radius. They do not have to be partners.
+2. **Partners**: partners that fit (section 4).
+3. **Everyone**: non-partners, only when nothing above fits.
+
+Inside each pool the formula in section 6 still picks the company. The estimate, owner approval and the rest of the flow stay the same. In the demo, WarmHaus is contracted for Lindenweg 8 and Hauswerk Aachen for Wiesenstraße 3.
+
+## 9. No-login job link
+
+The repair company does not need an account. Each assignment creates a new job link, `/job/<token>`, with a 24-character token. The link opens that one job, where the company can:
+
+- accept the job,
+- add photos of the work, before and after (up to 6 of each),
+- mark it done with the invoice amount. Done needs at least one "after" photo.
+
+Rules:
+- **Consent before sharing.** The address, access notes, and the tenant's name and phone appear only for the fields the tenant agreed to share at booking. Otherwise the page says the address is shared after the tenant agrees.
+- **A new link on every assignment.** Reassigning the ticket makes the old link invalid.
+- **Same money rules.** Completing through the link runs the same checks as the partner dashboard: scheduled jobs only, and an amount above €300 and 125% of the estimate needs the owner first.
+
+The link is available as **Copy job link** in the partner dashboard and in the operations ticket sheet.
+
+## 10. Photos
+
+- The tenant can attach up to 3 photos to a report. The company adds before and after photos of the work.
+- The browser shrinks each photo to a JPEG of at most 1280 px before upload. The server accepts JPEG, PNG or WebP up to about 2 MB each.
+- Photos are stored apart from the ticket, under `hestia:photo:<id>` in Redis with a 30-day expiry. Locally they stay in memory. The ticket keeps only the photo ids.
+- Photos go to the triage model only when `OPENAI_BASE_URL` is not set. Local recording fixtures get text only.
+
+## 11. Follow-up questions
+
+Before a report is sent, the tenant can be asked up to 3 short questions, each with tap-able answers (`POST /api/triage/questions`).
+
+- The questions ask only about what the tenant can see or check safely: where, what it looks like, whether it still happens, the brand or error code, and since when. They never ask the tenant to open or touch anything dangerous, and never ask about names, contact details or money.
+- Emergencies skip the questions. The safety rules run first, and the report goes straight through.
+- Any failure (no key, timeout, bad model output) gives no questions. The report still goes through.
+- The answers go with the report and are added to the text that triage reads.
+
+## 12. Is it fixed?
+
+Once the invoice is issued, the tenant gets one question: "Is it fixed?"
+
+- **Yes** is recorded in the timeline.
+- **No** is recorded as "not fixed" for a person to follow up. The status does not change.
+
+The question is asked once.
+
+## 13. Repair deadlines
+
+Each repair has two deadlines, based on urgency. They are our own defaults, not a legal or contract term. The hours are in `lib/deadlines.ts`.
+
+| Urgency | Book a visit within | Repair finished within |
+|---|---|---|
+| Emergency | 2 hours | 24 hours |
+| Urgent | 24 hours | 72 hours |
+| Normal | 72 hours | 14 days |
+
+- The clock starts when the report is made. Until an appointment is set, the stage is **book**. After that it is **fix**. Once the repair is invoiced or paid, it is **met**, and the screen shows whether it finished late.
+- Deadlines are computed when read and never stored. They inform the screens and do not change the status.
+
+## 14. Who pays
+
+Each repair has a cost type, and the cost type decides who the invoice goes to.
+
+| Cost type | Suggested when | Who pays | What happens at completion |
+|---|---|---|---|
+| Running costs | Default | Owner | Paid at once from the owner's wallet |
+| Warranty | Heating, plumbing, electrical, windows and doors, or roofing, in a building with a developer, within 5 years of handover | Developer | Invoice to the developer, status "invoiced" |
+| Insurance | Water emergency (flooding, burst pipe) | Building insurance | Invoice sent for a claim with the building insurance, status "invoiced" |
+| Tenant | Never suggested | Tenant | Invoice to the tenant, status "invoiced" |
+
+Rules:
+- **Code suggests, a person decides.** An owner or admin can change the cost type until the invoice is issued.
+- **The tenant is never charged automatically.** Charging the tenant is always a human decision.
+- **Numbers come from code.** The warranty period (5 years) is our default. It follows the Polish statutory warranty for buildings (rękojmia), but check it before relying on it in a contract (`lib/cost-type.ts`).
+- **Only the wallet payment is automatic.** Other invoices stay unpaid until someone marks them paid.
+
+## 15. Polish support
+
+- Tenants can write in Polish, English or German. Triage reads all three and writes its summary in English for the company and the owner.
+- The safety rules include Polish words. They run before any model call and mark a report as an emergency. Examples: gas (`gaz`, `zapach gazu`), water (`zalało`, `pękła rura`), fire or smoke (`pożar`, `dym`), sparks or a burning smell (`iskry`, `swąd`), and no power in the whole flat.
+- The keyword fallback for trades also knows Polish words, such as `grzejnik` (radiator), `kran` (tap), `klucz` (key) and `drzwi` (door).
+- The follow-up questions take a language (`en` or `pl`). The tenant screen does not send it yet, so the questions are in English for now. Each person record can store a language, and the demo Polish tenant and owner have `pl`. No screen reads that field yet. The tenant screen itself is English only.
+
+## 16. What is realistic in 24 hours
 | Part | How we do it for the demo |
 |---|---|
-| Partner database | Built-in synthetic seed in `lib/seed.ts`: eight companies, one property, prices, reviews and simulated calendars. The app supports nine trade codes. |
+| Partner database | Built-in synthetic seed in `lib/seed.ts`: eight companies, two properties, prices, reviews and simulated calendars. The app supports nine trade codes. |
 | Non-partner search | Automatic fallback uses non-partners from the seed. Owner/admin web search uses OpenAI and returns unverified suggestions for manual follow-up. |
 | Calendar booking | The app reads and reserves its simulated slots. |
 | AI phone call to a partner | ElevenLabs Agents and Twilio call a teammate playing Hauswerk Aachen. Missing voice configuration gives a labelled simulation. |
@@ -114,4 +201,4 @@ A company with reviews 7, 7, 7, 1, 1, 1 has three ratings above 6 and as many go
 | Matching + rating + removal | Deterministic code. The company rating also exposes the potential-partner flag. |
 | Subscription billing | Business model only. |
 
-**Demo path** — Open [`/demo`](https://hestia-repairs.vercel.app/demo) on a wide screen to see the tenant, partner, owner and operations views together. Book WarmHaus for a heating report, then report a balcony door problem to see Hauswerk Aachen offer times by phone. Complete the seeded past radiator appointment to see wallet payment, and clarify the seeded hallway report to see matching resume. The [pitch video notes](pitch-video.md) document the recorded flow.
+**Demo path** — Open [`/demo`](https://hestia-repairs.vercel.app/demo) on a wide screen to see the tenant, partner, owner and operations views together. Book WarmHaus for a heating report, then report a balcony door problem to see Hauswerk Aachen offer times by phone. Complete the seeded past radiator appointment to see wallet payment, and clarify the seeded hallway report to see matching resume.

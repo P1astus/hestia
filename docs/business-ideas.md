@@ -1,12 +1,12 @@
 # Business ideas after the hackathon
 
-Notes from early December 2026, after we placed 3rd in the reltix track. They record where the idea stands and what we still need to check. Nothing here is proven yet.
+Notes from early December 2026, after the hackathon, where we placed 3rd. They record where the idea stands and what we still need to check. Nothing here is proven yet.
 
 ## Where we are
-- The product is called **Hestia**, after the Greek goddess of the hearth and home. It used to be "centrix Fix".
+- The product is called **Hestia**, after the Greek goddess of the hearth and home. It started as the hackathon prototype.
 - What works today: a tenant reports a repair in one sentence, AI reads it, a formula picks the company, and the tenant books with one tap. The company is paid from the owner's wallet and rated afterwards. Companies without a calendar are called by a voice agent.
 - No IP or ownership terms were found for the hackathon (track PDF, organiser emails, web search). To be fully sure, check the Luma and BuilderBase sign-up pages or ask MAIN in writing.
-- "centrix" and "reltix" are reltix's names, and some example data came from their brief (Musterstraße 12, Maria Becker, Lena Hoffmann). We replace both before pitching to anyone else. reltix could be our first customer or a competitor.
+- Some names and example data came from the hackathon brief (Musterstraße 12, Maria Becker, Lena Hoffmann). We replace them before pitching to anyone else. The brief's company could be our first customer or a competitor.
 
 ## The next idea: move-in setup
 **"When you get the keys, everything already works."** That means internet, electricity, insurance and registration are arranged before moving day, and the person only confirms with one tap.
@@ -64,3 +64,54 @@ First contacts: a family we know works as estate agents in Poland (mostly sales)
 3. **Put up a one-page website** ("Moving to Kraków? We set up everything before you arrive") and see who signs up.
 
 If people describe their move-in as a nightmare, move-in setup is worth building. If they say "it took an evening, fine", repairs is the better business, and move-in stays a slide.
+
+## Research findings (December 2026)
+A research pass on what investors want and who the customers are. Only facts that were checked against a second source are kept here. Many of the research agent's numbers came from aggregator blogs (benchmarks such as "79% adopt agents, 11% in production", "4–6 month sales cycles" or "<200 ms latency"). Don't repeat those in a pitch.
+
+**What investors are funding (checked through secondary summaries, not YC's own page):**
+- **Y Combinator:** AI that does whole jobs instead of chat helpers. YC's Fall 2026 list includes "New Operating Systems for the Physical World": software that dispatches and manages people and agents in maintenance, construction and logistics, starting with one trade in one city. That is close to what Hestia does.
+- **a16z:** a16z expects vertical AI to become "multiplayer", meaning agents that coordinate several outside parties in one workflow, and names housing as one of these verticals. Hestia has four parties: tenant, owner, company and operations.
+- **Theme across firms:** outcomes over tools, and own data (here, the repair history of each building) as the lasting advantage.
+
+**The closest competitor in Germany is Buena (Berlin).** It raised a Series A of about €49M (≈$58M) in July 2025, led by GV with 20VC. Buena buys small property-management firms and moves them onto its own AI software, and says it manages 60,000+ apartments. Its reported $25M revenue is unconfirmed. Buena takes over the management itself, while Hestia is a tool for managers who keep their own business. Pitch Hestia as help for the operator's team, not a replacement.
+
+**Poland's institutional rental market (PRS) is small, growing and consolidating:**
+- **Market size:** about 29,000–34,000 operating flats in mid-2026. JLL says 28,900; BNP Paribas says 33,700, up about 32% year on year.
+- **Vantage Rent (TAG Immobilien) is the new leader:**
+  - In May 2026 it completed the purchase of 18 Resi4Rent projects: 5,322 flats in Warsaw, Kraków, Wrocław, Gdańsk, Łódź and Poznań, for PLN 2.437B (≈€575M).
+  - Vantage now has about 8,700 flats and is aiming for 10,000.
+  - Taking over thousands of flats at once is a likely moment to rethink how repairs are handled. That's a guess, so ask them.
+- **Resi4Rent** keeps about 4,000–4,500 flats and continues to grow.
+- **LifeSpot (Griffin and Ares):** about 1,400 operating flats plus 1,800 under construction. These are older figures.
+- **Heimstaden Polska:** about 1,800 flats, and it is shrinking because it is selling some of them.
+
+**What the research suggests changing:**
+1. **Pitch:** lead with repair coordination and one repair history per building, not "four views". The repair history is the asset the landlord keeps.
+2. **Product:** big landlords already have framework contracts with repair firms. Add "your own contractors first", plus approval limits per building, ahead of the 50/30/20 formula. The formula then fills gaps.
+3. **Pitch:** bring a one-page note on data and integration to the first meeting. It should cover where data is stored, that tenant contact details are shared only after consent, and how repair history exports (CSV or webhook) to the landlord's software.
+4. **Move-in setup:** park it. Nothing in the research shows landlords asking for it. Ask about it in conversations (see the questions above) instead of building it.
+5. **What not to build:** a full property-management or accounting system, or voice intake for tenants. Text is faster for tenants; voice stays for companies without a calendar.
+
+**Still unknown:**
+- which software each landlord uses
+- events and associations to approach in December 2026 to March 2027
+- whether utilities stay in the landlord's name in Polish rentals
+- affiliate commission rates
+
+Sources: [TAG press release](https://www.tag-ag.com/en/news/press-releases/announcement/tag-signs-agreement-to-acquire-a-substantial-portfolio-of-rental-units-in-poland-on-this-basis-and-following-the-financial-performance-in-h1-2025-increased-dividend-planned-from-2026-onwards-1167782111/), [Property Forum on the Resi4Rent exit](https://www.property-forum.eu/news/resi4rent-completes-largest-prs-exit-in-poland/21556), [Poland Observer](https://polandobserver.com/vantage-development-completes-e575-million-acquisition-of-resi4rent-portfolio/), [JLL living sector in Poland](https://www.jll.com/pl-pl/insights/living-sector-in-poland), [Parkiet on Vantage Rent](https://www.parkiet.com/budownictwo/art44498101-zakup-mieszkan-za-pol-miliarda-euro-co-planuje-vantage-rent-nowy-lider-rynku-prs), [Parkiet on Heimstaden](https://www.parkiet.com/nieruchomosci/art44882771-heimstaden-wynajmuje-i-sprzedaje-mieszkania-portfel-prs-w-polsce-znow-stopnial), [LifeSpot funding (IPE)](https://realassets.ipe.com/propertyeu/lifespot-secures-additional-funding-for-polish-rental-housing-platform/10121890.article), [tech.eu on Buena](https://tech.eu/2025/07/23/gv-and-20vc-back-buenas-vision-to-reinvent-property-management-through-ai-powered-rollups-with-58m-investment/), [GV on Buena](https://gv.com/news/buena-property-management), [YC Fall 2026 RFS summary (Questd)](https://questd.ai/yc-rfs/fall-2026), [Mining Wells on the same list](https://miningwells.com/blog/yc-request-for-startups).
+
+## Competitors in Poland (December 2026)
+No one in Poland was found doing what Hestia does: AI reads the report, a formula picks the company, and the visit gets booked, by phone if needed. Polish tools mostly record the report and show its status, and people do the coordination. The main competition is the way rental companies already work.
+
+| Group | Examples | What they do | What it means for Hestia |
+|---|---|---|---|
+| Operators' own apps and staff | Resi4Rent "Strefa Klienta" (appliance repairs promised within 72h); Vantage Rent and LifeSpot probably similar | Report in the app; a caretaker (konserwator), phone, email and spreadsheets coordinate the repair | The real competitor. Pitch Hestia as the layer behind their app or inbox, not a replacement |
+| Admin software for housing communities and co-ops | Mieszczanin (e-kartoteka), Weles 3 / ToMojDom.pl, Probit PRO Mieszkaniec, wOsiedle, Manage, ASOM | Accounting and admin with a resident portal: report with photo, status new / in progress / done | No AI, no company matching. Sold to managers of housing communities and co-ops, not rental companies. Mieszczanin refuses outside integrations |
+| Apps for small landlords | Rentio, Flatte | Fault reports with photos, rent and bills | Matter only if Hestia targets private landlords |
+| Facility-management software | Singu FM (Polish, also in Germany), Profesal (mySupport app) | Work orders, inspections, preventive maintenance for offices and logistics | Most "enterprise" option; expect "we already have Singu" |
+| Marketplaces for repair companies | Fixly (OLX), Oferteo (from memory, not checked) | People find tradespeople | Not rivals; possibly where to find repair companies |
+| Foreign players | Plentific (in Germany), casavi, Aareon, Buena | Full repair or property-management platforms | Not in Polish rentals yet. Hestia's edge until they arrive: Polish language, local repair companies, booking by phone |
+
+Polish proptech funding is small. The closest funded startup found, SquarePlan (about $3M, seed round led by Movens Capital), does office lease planning, not repairs.
+
+Sources: [Probit PRO Mieszkaniec](https://probit.com.pl/oprogramowanie/zarzadca-nieruchomosci/aplikacja-pro-mieszkaniec/), [wOsiedle](https://wosiedle.pl/strona-z-wpisami/aplikacja-mobilna), [Mieszczanin](https://www.mieszczanin.pl/program-mieszczanin/e-kartoteka/), [Manage](https://www.manage.com.pl/communityAdmin), [ASOM](https://asom.pl/), [Rentio](https://rentio.com.pl/), [Flatte](https://mamstartup.pl/flatte-kompleksowa-platforma-do-zarzadzania-najmem-i-wynajmem-odpowiedzia-na-potrzeby-rynkowe/), [rental app comparison 2026](https://oplatomierz.pl/blog/porownanie-aplikacji-do-zarzadzania-najmem/), [Profesal](https://profesal.pl/system-do-zarzadzania-nieruchomosciami-poznaj-profesal-facility), [Tracxn Warsaw](https://tracxn.com/d/explore/property-management-tech-startups-in-warsaw-poland/__eTCPAo1HW4Y8iKZJ1tZR8XAREffh4dK6Zi08-AHxvaU), [SquarePlan](https://proptechconnect.com/squareplan-secures-new-funding-takes-total-to-3-million/).

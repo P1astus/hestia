@@ -40,12 +40,12 @@ One-line positioning: **"Tenants write one sentence; Hestia gets it repaired, pa
 - Partner calendars are simulated. Phone calls are real (ElevenLabs + Twilio).
 
 ## Brand Commitments
-- The name is **Hestia**, after the Greek goddess of the hearth and home. It replaces "centrix Fix". The names "centrix" and "reltix" must not appear in the product.
+- The name is **Hestia**, after the Greek goddess of the hearth and home. Names from the hackathon prototype must not appear in the product.
 - The voice is plain, calm and honest. Say "I can't tell" rather than guess.
 
 ## Evidence on Hand
 - A working prototype with seeded demo data. All people, flats and companies in it are fictional.
-- 3rd place in the reltix track at the MAIN AI Hackathon 2026 (Maastricht).
+- 3rd place at the MAIN AI Hackathon 2026 (Maastricht), where the prototype started.
 - There are no real customers, testimonials, pilots or published pricing yet. Do not invent them.
 
 ## Product Principles
