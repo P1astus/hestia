@@ -1,5 +1,6 @@
 "use client";
 
+import { adminErrorMessage, useAdminT } from "@/lib/i18n/admin";
 import { useId, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { PartnerPill } from "@/components/index";
@@ -10,7 +11,7 @@ import { refreshAll } from "@/lib/hooks";
 import { isUnscheduledMatch } from "@/lib/ticket-state";
 import type { Property, Ticket } from "@/types";
 import { CompanyList } from "./company-list";
-import { tradeLabels } from "./trades";
+import { localized } from "@/lib/i18n/locale";
 import { WebResults } from "./web-results";
 
 export { tradeLabels } from "./trades";
@@ -27,6 +28,7 @@ export function ClarifyRepair({ ticket, actor, companies, property, tenantName }
   property?: Property;
   tenantName: string;
 }) {
+  const { t, locale } = useAdminT();
   const id = useId();
   const [note, setNote] = useState("");
   const [step, setStep] = useState<"reading" | "matching" | null>(null);
@@ -57,7 +59,7 @@ export function ClarifyRepair({ ticket, actor, companies, property, tenantName }
       setNote("");
       await refreshAll();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Couldn’t clarify the repair.");
+      toast.error(adminErrorMessage(error, locale, t("clarifyError")));
     } finally {
       clearTimeout(timer);
       setStep(null);
@@ -71,11 +73,11 @@ export function ClarifyRepair({ ticket, actor, companies, property, tenantName }
       setFeedback(null);
       await refreshAll();
       toast.success(updated.status === "awaiting_owner"
-        ? `${company.name} assigned. The estimate needs owner approval.`
-        : `${company.name} assigned. ${tenantName} will get times to pick.`);
+        ? t("assignedApproval", { company: company.name })
+        : t("assigned", { company: company.name, tenant: tenantName }));
       return true;
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Couldn’t assign the company.");
+      toast.error(adminErrorMessage(error, locale, t("assignError")));
       return false;
     } finally {
       setAssigning(null);
@@ -87,32 +89,36 @@ export function ClarifyRepair({ ticket, actor, companies, property, tenantName }
   return (
     <div className="space-y-4">
       {(canClarify || matched) && <section aria-labelledby={id} className="space-y-3 rounded-2xl border border bg-card p-4">
-        <h3 id={id} className="font-medium">What&apos;s the actual problem?</h3>
+        <h3 id={id} className="font-medium">{t("actualProblem")}</h3>
         {canClarify && (
           <form className="space-y-3" onSubmit={submit}>
-            {emergency && <p className="text-sm text-muted-foreground">A person must assign a company to this emergency.</p>}
-            <Textarea aria-labelledby={id} placeholder="e.g. Water drips from the ceiling light in the hallway"
+            {emergency && <p className="text-sm text-muted-foreground">{t("emergencyAssignment")}</p>}
+            <Textarea aria-labelledby={id} placeholder={t("clarifyPlaceholder")}
               value={note} onChange={(event) => setNote(event.target.value)} minLength={5} maxLength={1000}
               required disabled={disabled} rows={3} className="resize-y" />
             <Button type="submit" className="min-h-11 dark:text-black" disabled={disabled || note.trim().length < 5}>
-              {emergency ? "Update problem" : "Find the right company"}
+              {t(emergency ? "updateProblem" : "findCompany")}
             </Button>
           </form>
         )}
         <div role="status" className="text-sm [&:empty]:hidden">
           {step ? (
-            <p className="text-muted-foreground">{step === "reading" ? "Reading your note…" : "Matching companies…"}</p>
+            <p className="text-muted-foreground">{t(step === "reading" ? "readingNote" : "matchingCompanies")}</p>
           ) : matched && chosenTrade && chosen ? (
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span>{calling
-                ? `Calling ${chosen.name} for times…`
-                : `Clear now: ${tradeLabels[chosenTrade]}. ${chosen.name} was chosen; ${tenantName} gets times to pick${result.status === "awaiting_owner" ? " after approval" : ""}.`}</span>
+                ? t("callingForTimes", { company: chosen.name })
+                : t(result.status === "awaiting_owner" ? "clarifiedMatchApproval" : "clarifiedMatch", {
+                  trade: t(`trade_${chosenTrade}`), company: chosen.name, tenant: tenantName,
+                })}</span>
               <PartnerPill isPartner={chosen.is_partner} />
             </p>
           ) : result?.status === "needs_human" ? (
-            <p>{result.owner_approval === "rejected" ? result.triage?.reason : "Still not clear. Pick a company below."}</p>
+            <p>{result.owner_approval === "rejected"
+              ? localized(locale, result.triage?.reason ?? "", result.triage?.reason_pl)
+              : t("stillUnclear")}</p>
           ) : result?.status === "emergency" ? (
-            <p>Problem updated. Pick a company below.</p>
+            <p>{t("problemUpdated")}</p>
           ) : null}
         </div>
       </section>}

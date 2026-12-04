@@ -1,5 +1,6 @@
 "use client";
 
+import { useAdminT } from "@/lib/i18n/admin";
 import { Building2, ClipboardList, Handshake, ReceiptText, ShieldBan, UserRoundPlus } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useViewer } from "@/lib/hooks";
@@ -8,31 +9,32 @@ import { InvoicesPanel } from "./invoices-panel";
 import { TicketsPanel } from "./tickets-panel";
 
 const tabs = [
-  { value: "tickets", label: "Tickets", icon: ClipboardList },
-  { value: "invoices", label: "Invoices", icon: ReceiptText },
-  { value: "companies", label: "Companies", icon: Building2 },
-  { value: "partners", label: "Partners", icon: Handshake },
-  { value: "potential", label: "Potential partners", icon: UserRoundPlus },
-  { value: "blacklist", label: "Blacklist", icon: ShieldBan },
+  { value: "tickets", icon: ClipboardList },
+  { value: "invoices", icon: ReceiptText },
+  { value: "companies", icon: Building2 },
+  { value: "partners", icon: Handshake },
+  { value: "potential", icon: UserRoundPlus },
+  { value: "blacklist", icon: ShieldBan },
 ] as const;
 
 export function OperationsTabs() {
+  const { t } = useAdminT();
   const viewer = useViewer("admin");
 
   return (
     <Tabs key={viewer} defaultValue="tickets" className="min-w-0 gap-5">
       <TabsList
-        aria-label="Operations"
+        aria-label={t("operations")}
         className="flex w-full justify-start gap-1 overflow-x-auto rounded-xl border bg-card p-1 [scrollbar-width:none] group-data-horizontal/tabs:h-auto lg:w-fit"
       >
-        {tabs.map(({ value, label, icon: Icon }) => (
+        {tabs.map(({ value, icon: Icon }) => (
           <TabsTrigger
             key={value}
             value={value}
             className="h-9 min-h-9 flex-none rounded-lg px-3.5 text-sm [&_svg]:text-muted-foreground data-active:[&_svg]:text-foreground"
           >
             <Icon aria-hidden="true" className="size-4" />
-            {label}
+            {t(value)}
           </TabsTrigger>
         ))}
       </TabsList>

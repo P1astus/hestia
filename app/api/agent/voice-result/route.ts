@@ -8,7 +8,7 @@ import { mutate } from "@/lib/store";
 export const POST = handle(async (request: Request) => {
   const secret = process.env.VOICE_WEBHOOK_SECRET;
   const given = request.headers.get("x-webhook-secret") ?? "";
-  if (!secret || !safeEqual(given, secret)) throw new HttpError(401, "Invalid or missing webhook secret");
+  if (!secret || !safeEqual(given, secret)) throw new HttpError(401, { en: "Invalid or missing webhook secret", pl: "Brak klucza webhooka lub klucz jest nieprawidłowy." });
   const body = await parseBody(request, voiceResultBody);
   await mutate((s) => recordVoiceResult(s, body));
   return { ok: true };

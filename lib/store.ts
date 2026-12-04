@@ -36,12 +36,17 @@ function createClient(signal = () => AbortSignal.timeout(REDIS_TIMEOUT_MS)): Red
 let redis: Redis | null | undefined;
 const client = () => redis === undefined ? (redis = createClient()) : redis;
 export const storeKind = () => (client() ? "redis" : "memory");
+/** Shared Redis client (or null locally), for small side stores such as photos. */
+export const redisClient = () => client();
 
 let memory: State | null = null;
 let mutationQueue = Promise.resolve();
 
 type WriteLock = { redis: Redis; token: string } | null;
-const unavailable = () => new HttpError(503, "The repair store is busy. Please try again.");
+const unavailable = () => new HttpError(503, {
+  en: "The repair store is busy. Please try again.",
+  pl: "System zgłoszeń jest chwilowo niedostępny. Spróbuj ponownie.",
+});
 
 async function runWithWriteLock<T>(fn: (lock: WriteLock) => Promise<T>): Promise<T> {
   if (!client()) return fn(null);
@@ -150,7 +155,10 @@ function staleCalls(state: State, now = Date.now()) {
 
 const expireCalls = (tickets: ReturnType<typeof staleCalls>) => {
   for (const ticket of tickets) {
-    sendToHuman(ticket, "needs_human", "No times agreed by phone. A property manager takes over.");
+    sendToHuman(ticket, "needs_human", {
+      en: "No times agreed by phone. A property manager takes over.",
+      pl: "Nie udało się ustalić terminu przez telefon. Zgłoszenie przejmuje zarządca.",
+    });
   }
 };
 

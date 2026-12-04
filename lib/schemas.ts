@@ -19,6 +19,14 @@ export const createTicketBody = z.object({
   tenant_id: id("p_"),
   unit_id: id("unit_"),
   claim: z.string().trim().min(3, "Describe the problem in a few words").max(2000, "Keep the description under 2000 characters"),
+  photo_ids: z.array(z.string().regex(/^ph_[0-9a-f-]{36}$/)).max(3).optional(),
+  answers: z.array(z.object({ q: z.string().max(200), a: z.string().max(300) })).max(3).optional(),
+});
+
+export const questionsBody = z.object({
+  claim: z.string().trim().min(3).max(2000),
+  photo_ids: z.array(z.string().regex(/^ph_[0-9a-f-]{36}$/)).max(3).optional(),
+  language: z.enum(["en", "pl"]).default("en"),
 });
 
 export const assignBody = z.object({
@@ -47,6 +55,20 @@ export const bookBody = z.object({
 export const completeBody = z.object({
   amount_eur: z.number().min(0.01).max(100_000).multipleOf(0.01, "Enter an amount with at most two decimal places"),
 });
+
+// Photos travel as data URLs; the browser downscales them first (max 1280px JPEG).
+export const PHOTO_MAX_CHARS = 2_800_000; // ~2 MB of image data in base64
+export const photoDataUrl = z.string()
+  .max(PHOTO_MAX_CHARS, "Each photo must be under 2 MB")
+  .regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/, "Photos must be JPEG, PNG or WebP images");
+export const uploadPhotosBody = z.object({ images: z.array(photoDataUrl).min(1).max(3, "Add at most 3 photos") });
+export const workPhotosBody = uploadPhotosBody.extend({ stage: z.enum(["before", "after"]) });
+export const confirmBody = z.object({ fixed: z.boolean() });
+export const costTypeBody = z.object({
+  cost_type: z.enum(["running", "warranty", "tenant", "insurance"]),
+  actor: z.enum(["owner", "admin"]),
+});
+export const jobToken = z.string().regex(/^[A-Za-z0-9_-]{24,64}$/, "This link is not valid");
 
 export const rateBody = z.object({
   rating: z.number().int("Rating must be a whole number").min(1).max(10),
@@ -81,16 +103,20 @@ export const propertySchema = z.object({
   id: id("prop_"), address: z.string().min(1), postcode: z.string().min(1), city: z.string().min(1),
   lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180),
   building_year: z.number().int(), heating: z.string(),
+  contracted_company_ids: z.array(id("c_")).optional(),
+  developer: z.string().nullable().optional(),
 }) satisfies z.ZodType<Property>;
 
 export const unitSchema = z.object({
   id: id("unit_"), property_id: id("prop_"), label: z.string().min(1), floor: z.number().int(),
   size_sqm: z.number().positive(), owner_id: id("p_"), tenant_id: id("p_").nullable(), access_notes: z.string(),
+  handover_date: iso.nullable().optional(),
 }) satisfies z.ZodType<Unit>;
 
 export const personSchema = z.object({
   id: id("p_"), role: z.enum(["tenant", "owner"]), name: z.string().min(1),
   email: z.string().min(3), phone: z.string().min(3),
+  language: z.enum(["en", "pl"]).optional(),
 }) satisfies z.ZodType<Person>;
 
 export const reviewSchema = z.object({
@@ -108,7 +134,7 @@ export const companySchema = z.object({
 export const triageSchema = z.object({
   trade: tradeSchema.nullable(), urgency: z.enum(["emergency", "urgent", "normal"]),
   confidence: z.number().min(0).max(1), summary: z.string(), needs_human: z.boolean(),
-  reason: z.string(), source: z.enum(["model", "rules"]),
+  reason: z.string(), summary_pl: z.string().optional(), reason_pl: z.string().optional(), source: z.enum(["model", "rules"]),
 }) satisfies z.ZodType<Triage>;
 
 export const ticketSchema = z.object({
@@ -119,7 +145,7 @@ export const ticketSchema = z.object({
     parts: z.object({ reviews: z.number(), price: z.number(), distance: z.number() }),
     distance_km: z.number().nonnegative(), est_cost_eur: money,
   })),
-  company_id: id("c_").nullable(), partner_type: z.enum(["partner", "non_partner"]).nullable(),
+  company_id: id("c_").nullable(), partner_type: z.enum(["contracted", "partner", "non_partner"]).nullable(),
   est_cost_eur: money.nullable(),
   owner_approval: z.enum(["not_needed", "pending", "approved", "rejected"]),
   proposed_slots: z.array(iso), appointment_at: iso.nullable(),
@@ -130,13 +156,19 @@ export const ticketSchema = z.object({
   status: ticketQuery.shape.status.unwrap(),
   events: z.array(z.object({
     at: iso, actor: z.enum(["tenant", "owner", "company", "agent", "admin"]),
-    type: z.string().min(1), message: z.string(),
+    type: z.string().min(1), message: z.string(), message_pl: z.string().optional(),
   })),
+  job_token: z.string().nullable().optional(),
+  work_photos: z.object({ before: z.array(z.string()), after: z.array(z.string()) }).optional(),
+  tenant_confirmed: z.boolean().nullable().optional(),
+  cost_type: z.enum(["running", "warranty", "tenant", "insurance"]).optional(),
+  photos: z.array(z.string()).optional(),
+  answers: z.array(z.object({ q: z.string(), a: z.string() })).optional(),
 }) satisfies z.ZodType<Ticket>;
 
 export const invoiceSchema = z.object({
   id: id("inv_"), ticket_id: id("t_"), company_id: id("c_"), unit_id: id("unit_"), property_id: id("prop_"),
-  amount_eur: money, issued_at: iso, due_at: iso, payer: z.enum(["owner", "tenant"]),
+  amount_eur: money, issued_at: iso, due_at: iso, payer: z.enum(["owner", "tenant", "developer", "insurance"]),
   forwarded_at: iso.nullable(), status: z.enum(["not_paid", "paid"]), paid_at: iso.nullable(),
 }) satisfies z.ZodType<Invoice>;
 

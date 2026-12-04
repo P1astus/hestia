@@ -6,6 +6,11 @@ import { formatZodError } from "./schemas";
 
 export type IdContext = { params: Promise<{ id: string }> };
 
+const invalidInput = (error: z.ZodError) => badRequest({
+  en: formatZodError(error),
+  pl: "Przesłane dane są nieprawidłowe. Sprawdź je i spróbuj ponownie.",
+});
+
 /** Wrap a handler: HttpError → its status, anything else → 500 with a generic message (details only in logs). */
 export function handle<A extends unknown[]>(fn: (...args: A) => Promise<unknown>) {
   return async (...args: A): Promise<Response> => {
@@ -13,9 +18,9 @@ export function handle<A extends unknown[]>(fn: (...args: A) => Promise<unknown>
       return NextResponse.json(await fn(...args));
     } catch (error) {
       unstable_rethrow(error); // let Next's own control-flow signals (prerender bail-out) through
-      if (error instanceof HttpError) return NextResponse.json({ error: error.message }, { status: error.status });
+      if (error instanceof HttpError) return NextResponse.json({ error: error.message, ...(error.message_pl ? { error_pl: error.message_pl } : {}) }, { status: error.status });
       console.error(JSON.stringify({ at: "api", error: error instanceof Error ? `${error.name}: ${error.message}` : String(error) }));
-      return NextResponse.json({ error: "Something went wrong on our side. Try again." }, { status: 500 });
+      return NextResponse.json({ error: "Something went wrong on our side. Try again.", error_pl: "Wystąpił błąd po naszej stronie. Spróbuj ponownie." }, { status: 500 });
     }
   };
 }
@@ -24,10 +29,17 @@ export async function parseBody<S extends z.ZodType>(request: Request, schema: S
   let raw: unknown = {};
   const text = await request.text();
   if (text.trim()) {
-    try { raw = JSON.parse(text); } catch { throw badRequest("The request body must be valid JSON"); }
+    try {
+      raw = JSON.parse(text);
+    } catch {
+      throw badRequest({
+        en: "The request body must be valid JSON",
+        pl: "Treść żądania musi być zapisana w poprawnym formacie JSON.",
+      });
+    }
   }
   const parsed = schema.safeParse(raw);
-  if (!parsed.success) throw badRequest(formatZodError(parsed.error));
+  if (!parsed.success) throw invalidInput(parsed.error);
   return parsed.data;
 }
 
@@ -35,7 +47,7 @@ export function parseQuery<S extends z.ZodType>(request: Request, schema: S): z.
   const params = Object.fromEntries(new URL(request.url).searchParams);
   for (const key of Object.keys(params)) if (params[key] === "") delete params[key];
   const parsed = schema.safeParse(params);
-  if (!parsed.success) throw badRequest(formatZodError(parsed.error));
+  if (!parsed.success) throw invalidInput(parsed.error);
   return parsed.data;
 }
 

@@ -11,3 +11,6 @@ export { RatingMeter } from "./rating-meter";
 export { StatusPill } from "./status-pill";
 export { TicketCard } from "./ticket-card";
 export { Timeline } from "./timeline";
+export { CostTypeChip } from "./cost-type-chip";
+export { DeadlineChip, formatLateBy, useNow } from "./deadline-chip";
+export { PhotoStrip } from "./photo-strip";

@@ -1,5 +1,6 @@
 "use client";
 
+import { useSharedT } from "@/lib/i18n/shared";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export type ShellNavItem = {
@@ -17,6 +18,7 @@ export type ShellNavItem = {
  * while scrolling, and a click highlights instantly (no waiting for the scroll).
  */
 export function ShellNav({ items }: { items: ShellNavItem[] }) {
+  const { t } = useSharedT();
   const [active, setActive] = useState(items[0]?.href);
   const clickedAt = useRef(0);
   const ids = items.map(({ href }) => href.slice(1)).join(",");
@@ -61,7 +63,7 @@ export function ShellNav({ items }: { items: ShellNavItem[] }) {
   }, [ids]);
 
   return (
-    <nav aria-label="Sections" className="flex flex-col gap-0.5">
+    <nav aria-label={t("sections")} className="flex flex-col gap-0.5">
       {items.map((item) => (
         <a
           key={item.href}

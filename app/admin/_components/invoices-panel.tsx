@@ -1,5 +1,6 @@
 "use client";
 
+import { adminErrorMessage, useAdminT } from "@/lib/i18n/admin";
 import { ReceiptText } from "lucide-react";
 import { useState } from "react";
 import { EmptyState, ErrorBlock, GroupedList, InvoicePill, LoadingBlock, Money, formatDate } from "@/components/index";
@@ -8,14 +9,10 @@ import { refreshAll, useBootstrap, useCompanies, useInvoices } from "@/lib/hooks
 import type { Invoice } from "@/types";
 import { FilterChips } from "./filter-chips";
 
-const payers = [
-  { value: "owner", label: "Owner wallet" },
-  { value: "tenant", label: "Tenant" },
-] as const;
-
-const payerLabel = { owner: "Owner wallet", tenant: "Tenant" };
+const payers = ["owner", "tenant", "developer", "insurance"] as const satisfies readonly Invoice["payer"][];
 
 export function InvoicesPanel() {
+  const { t, locale } = useAdminT();
   const [payer, setPayer] = useState<Invoice["payer"] | null>(null);
   const invoices = useInvoices();
   const bootstrap = useBootstrap();
@@ -31,41 +28,41 @@ export function InvoicesPanel() {
   return (
     <div className="space-y-5">
       <FilterChips
-        label="Invoice payer"
-        options={payers}
+        label={t("invoicePayer")}
+        options={payers.map((value) => ({ value, label: t(`payer_${value}`) }))}
         value={payer}
         onChange={(selected) => setPayer(payer === selected ? null : selected)}
       />
       {error ? (
-        <ErrorBlock message={error.message} onRetry={() => void refreshAll()} />
+        <ErrorBlock message={adminErrorMessage(error, locale, t("loadInvoicesError"))} onRetry={() => void refreshAll()} />
       ) : !shown || !bootstrap.data || !companies.data ? (
         <LoadingBlock />
       ) : shown.length === 0 ? (
-        <EmptyState icon={<ReceiptText />} title={payer ? "No invoices match this filter" : "No invoices yet"} />
+        <EmptyState icon={<ReceiptText />} title={t(payer ? "noFilteredInvoices" : "noInvoices")} />
       ) : (
         <>
           <div className="hidden overflow-hidden rounded-2xl border bg-card lg:block">
-            <Table aria-label="Repair invoices">
+            <Table aria-label={t("repairInvoices")}>
               <TableHeader className="bg-muted/45 [&_th]:px-3 [&_th:first-child]:pl-5">
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Property address</TableHead>
-                  <TableHead>Unit</TableHead>
-                  <TableHead>Company</TableHead>
-                  <TableHead>Amount</TableHead>
-                  <TableHead>Payer</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead>{t("date")}</TableHead>
+                  <TableHead>{t("propertyAddress")}</TableHead>
+                  <TableHead>{t("unit")}</TableHead>
+                  <TableHead>{t("company")}</TableHead>
+                  <TableHead>{t("amount")}</TableHead>
+                  <TableHead>{t("payer")}</TableHead>
+                  <TableHead>{t("status")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody className="[&_td]:px-3 [&_td]:py-3 [&_td:first-child]:pl-5">
                 {shown.map((invoice) => (
                   <TableRow key={invoice.id}>
-                    <TableCell><time dateTime={invoice.issued_at}>{formatDate(invoice.issued_at)}</time></TableCell>
+                    <TableCell><time dateTime={invoice.issued_at}>{formatDate(invoice.issued_at, locale)}</time></TableCell>
                     <TableCell className="font-medium">{addresses.get(invoice.property_id) ?? invoice.property_id}</TableCell>
                     <TableCell>{units.get(invoice.unit_id) ?? invoice.unit_id}</TableCell>
                     <TableCell>{names.get(invoice.company_id) ?? invoice.company_id}</TableCell>
-                    <TableCell className="font-medium tabular-nums"><Money value={invoice.amount_eur} /></TableCell>
-                    <TableCell>{payerLabel[invoice.payer]}</TableCell>
+                    <TableCell className="font-medium tabular-nums"><Money locale={locale} value={invoice.amount_eur} /></TableCell>
+                    <TableCell>{t(`payer_${invoice.payer}`)}</TableCell>
                     <TableCell><InvoicePill invoice={invoice} /></TableCell>
                   </TableRow>
                 ))}
@@ -78,14 +75,14 @@ export function InvoicesPanel() {
                 <article key={invoice.id} className="space-y-2 p-4">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                     <h3 className="font-medium wrap-anywhere">{addresses.get(invoice.property_id) ?? invoice.property_id}</h3>
-                    <Money value={invoice.amount_eur} className="font-medium tabular-nums" />
+                    <Money locale={locale} value={invoice.amount_eur} className="font-medium tabular-nums" />
                   </div>
                   <p className="text-sm wrap-anywhere text-muted-foreground">
                     {units.get(invoice.unit_id) ?? invoice.unit_id} · {names.get(invoice.company_id) ?? invoice.company_id}
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-                    <time dateTime={invoice.issued_at}>{formatDate(invoice.issued_at)}</time>
-                    <span>{payerLabel[invoice.payer]}</span>
+                    <time dateTime={invoice.issued_at}>{formatDate(invoice.issued_at, locale)}</time>
+                    <span>{t(`payer_${invoice.payer}`)}</span>
                     <InvoicePill invoice={invoice} />
                   </div>
                 </article>

@@ -1,5 +1,6 @@
 "use client";
 
+import { adminErrorMessage, useAdminT } from "@/lib/i18n/admin";
 import { LoaderCircle, RotateCcw } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -8,6 +9,7 @@ import { resetDemo } from "@/lib/api-client";
 import { refreshAll } from "@/lib/hooks";
 
 export function ResetDemoButton() {
+  const { t, locale } = useAdminT();
   const [confirming, setConfirming] = useState(false);
   const [pending, setPending] = useState(false);
   const restoreFocus = useRef(false);
@@ -22,10 +24,10 @@ export function ResetDemoButton() {
     try {
       await resetDemo();
       await refreshAll();
-      toast.success("Demo data reset.");
+      toast.success(t("resetSuccess"));
       closeConfirmation();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Couldn’t reset the demo.");
+      toast.error(adminErrorMessage(error, locale, t("resetError")));
     } finally {
       setPending(false);
     }
@@ -46,7 +48,7 @@ export function ResetDemoButton() {
         onClick={() => setConfirming(true)}
       >
         <RotateCcw aria-hidden="true" className="size-4" />
-        Reset demo
+        {t("resetDemo")}
       </Button>
     );
   }
@@ -54,14 +56,14 @@ export function ResetDemoButton() {
   return (
     <div
       role="group"
-      aria-label="Reset all demo data?"
+      aria-label={t("resetPrompt")}
       className="flex flex-wrap items-center gap-x-2 gap-y-0"
     >
-      <span className="text-sm font-medium">Reset all demo data?</span>
+      <span className="text-sm font-medium">{t("resetPrompt")}</span>
       <div className="flex items-center gap-1">
         <Button type="button" variant="destructive" className="min-h-11 min-w-11 px-3" onClick={reset} disabled={pending}>
           {pending && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
-          {pending ? "Resetting…" : "Reset"}
+          {t(pending ? "resetting" : "reset")}
         </Button>
         <Button
           ref={(button) => { button?.focus(); }}
@@ -71,7 +73,7 @@ export function ResetDemoButton() {
           onClick={closeConfirmation}
           disabled={pending}
         >
-          Cancel
+          {t("cancel")}
         </Button>
       </div>
     </div>

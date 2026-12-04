@@ -1,3 +1,6 @@
+"use client";
+
+import { useSharedT } from "@/lib/i18n/shared";
 import type { TicketStatus } from "@/types";
 import { Badge } from "@/components/ui/badge";
 
@@ -10,24 +13,25 @@ const tones = {
 };
 
 const statuses = {
-  reported: { label: "Reported", tone: "grey" },
-  needs_human: { label: "Needs a person", tone: "orange" },
-  emergency: { label: "Emergency", tone: "red" },
-  matched: { label: "Matched", tone: "grey" },
-  awaiting_owner: { label: "Waiting for owner", tone: "orange" },
-  scheduled: { label: "Scheduled", tone: "blue" },
-  done: { label: "Done", tone: "green" },
-  invoiced: { label: "Invoiced", tone: "grey" },
-  paid: { label: "Paid", tone: "green" },
-} satisfies Record<TicketStatus, { label: string; tone: keyof typeof tones }>;
+  reported: "grey",
+  needs_human: "orange",
+  emergency: "red",
+  matched: "grey",
+  awaiting_owner: "orange",
+  scheduled: "blue",
+  done: "green",
+  invoiced: "grey",
+  paid: "green",
+} satisfies Record<TicketStatus, keyof typeof tones>;
 
 export function StatusPill({ status }: { status: TicketStatus }) {
-  const { label, tone } = statuses[status];
+  const { t } = useSharedT();
+  const tone = statuses[status];
 
   return (
     <Badge variant="secondary" className={`h-auto gap-1.5 rounded-md px-2 py-0.5 font-normal leading-tight ${tones[tone]}`}>
       <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
-      {label}
+      {t(status)}
     </Badge>
   );
 }

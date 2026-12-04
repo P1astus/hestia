@@ -80,14 +80,18 @@ export function manualCandidate(property: Property, companies: Company[], candid
   return rankOptions(options).find(({ company_id }) => company_id === company.id)!;
 }
 
-export type MatchResult = { candidates: MatchCandidate[]; pool: "partner" | "non_partner" | "none" };
+export type MatchResult = { candidates: MatchCandidate[]; pool: "contracted" | "partner" | "non_partner" | "none" };
 
 /**
  * Candidates: active, does the trade, property within the company's service radius.
- * Partners first: if any partner qualifies only partners are ranked, otherwise non-partners.
+ * Pools in order, first non-empty wins: the building's contracted companies, then partners, then everyone.
+ * Within a pool the same 50/30/20 formula ranks them.
  */
 export function matchCompanies(property: Property, companies: Company[], trade: Trade): MatchResult {
   const eligible = optionsFor(property, companies, trade).filter((o) => o.distance_km <= o.company.service_radius_km);
+  const contracted = new Set(property.contracted_company_ids ?? []);
+  const ownFirms = eligible.filter((o) => contracted.has(o.company.id));
+  if (ownFirms.length) return { candidates: rankOptions(ownFirms), pool: "contracted" };
   const partners = eligible.filter((o) => o.company.is_partner);
   if (partners.length) return { candidates: rankOptions(partners), pool: "partner" };
   if (eligible.length) return { candidates: rankOptions(eligible), pool: "non_partner" };

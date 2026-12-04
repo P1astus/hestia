@@ -5,16 +5,20 @@ export type Trade =
 export type Property = {
   id: string; address: string; postcode: string; city: string;
   lat: number; lng: number; building_year: number; heating: string;
+  contracted_company_ids?: string[];                     // framework contracts for this building: matched first
+  developer?: string | null;                             // who built it; warranty repairs go to them
 };
 
 export type Unit = {
   id: string; property_id: string; label: string;      // "2nd floor left"
   floor: number; size_sqm: number; owner_id: string; tenant_id: string | null;
   access_notes: string;                                  // "key with caretaker, Mr. Weber"
+  handover_date?: string | null;                         // when the developer handed the flat over (warranty start)
 };
 
 export type Person = {
   id: string; role: "tenant" | "owner"; name: string; email: string; phone: string;
+  language?: "en" | "pl";                                // tenant app language; English if missing
 };
 
 export type Review = { ticket_id: string; rating: number; created_at: string };  // rating 1–10
@@ -51,8 +55,10 @@ export type Triage = {
   urgency: "emergency" | "urgent" | "normal";
   confidence: number;        // 0..1
   summary: string;           // one line, for the company and the owner
+  summary_pl?: string;       // the same line in Polish (Polish version of the app)
   needs_human: boolean;
   reason: string;            // why it went to a human, or "" 
+  reason_pl?: string;        // the same reason in Polish
   source: "model" | "rules"; // "rules" = model failed or emergency keyword hit
 };
 
@@ -66,7 +72,8 @@ export type TicketEvent = {
   at: string;
   actor: "tenant" | "owner" | "company" | "agent" | "admin";
   type: string;              // "reported", "triaged", "matched", "slots_proposed", "booked", ...
-  message: string;           // shown in timelines
+  message: string;
+  message_pl?: string;       // Polish version of the message           // shown in timelines
 };
 
 export type MatchCandidate = {
@@ -81,7 +88,7 @@ export type Ticket = {
   triage: Triage | null;
   candidates: MatchCandidate[];                          // ranked, for the admin panel
   company_id: string | null;
-  partner_type: "partner" | "non_partner" | null;
+  partner_type: "contracted" | "partner" | "non_partner" | null;
   est_cost_eur: number | null;
   owner_approval: "not_needed" | "pending" | "approved" | "rejected";
   proposed_slots: string[];
@@ -91,13 +98,21 @@ export type Ticket = {
   rating: number | null;                                 // tenant's 1–10 after the job
   status: TicketStatus;
   events: TicketEvent[];
+  job_token?: string | null;                             // no-login link for the assigned company; new on every assignment
+  work_photos?: { before: string[]; after: string[] };   // photo ids uploaded by the company
+  tenant_confirmed?: boolean | null;                     // tenant's answer to "Is it fixed?"
+  cost_type?: CostType;                                  // who pays; suggested by code, changed by a person
+  photos?: string[];                                     // tenant's photo ids from the report
+  answers?: { q: string; a: string }[];                  // tenant's answers to the follow-up questions
 };
+
+export type CostType = "running" | "warranty" | "tenant" | "insurance";
 
 export type Invoice = {
   id: string; ticket_id: string; company_id: string; unit_id: string; property_id: string;
   amount_eur: number;
   issued_at: string; due_at: string;                     // due = issued + 14 days
-  payer: "owner" | "tenant";
+  payer: "owner" | "tenant" | "developer" | "insurance";
   forwarded_at: string | null;
   status: "not_paid" | "paid";
   paid_at: string | null;

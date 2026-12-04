@@ -1,3 +1,6 @@
+"use client";
+
+import { useSharedT } from "@/lib/i18n/shared";
 import { Mail, Phone } from "lucide-react";
 import type { Consent, Person, TicketStatus } from "@/types";
 import { formatDate } from "./format";
@@ -18,6 +21,8 @@ export function ContactCard({
   email: string;
   consent: Consent | null;
 }) {
+  const { t, locale } = useSharedT();
+
   return (
     <div className="rounded-2xl border bg-card p-4 text-card-foreground">
       <p className="font-medium">{name}</p>
@@ -34,11 +39,12 @@ export function ContactCard({
             </a>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            Shared on <time dateTime={consent.given_at}>{formatDate(consent.given_at)}</time> via {consent.channel}
+            {t("consentSharedOn")} <time dateTime={consent.given_at}>{formatDate(consent.given_at, locale)}</time>{" "}
+            {t("consentVia", { channel: t(`channel_${consent.channel}`) })}
           </p>
         </>
       ) : (
-        <p className="mt-1 text-sm text-muted-foreground">Contact shared after the tenant confirms</p>
+        <p className="mt-1 text-sm text-muted-foreground">{t("contactAfterConfirmation")}</p>
       )}
     </div>
   );
@@ -51,17 +57,16 @@ export function TenantContactCard({ tenant, status, claim, unitLabel, senderName
   unitLabel: string;
   senderName: string;
 }) {
+  const { t } = useSharedT();
   const firstName = tenant.name.trim().split(/\s+/)[0];
   const emergency = status === "emergency";
   const needsHuman = status === "needs_human";
-  const subject = encodeURIComponent(`Your repair request at ${unitLabel}`);
-  const body = encodeURIComponent(
-    `Hi ${firstName}, about your request: "${claim}". Could you tell us a bit more about what exactly is wrong and where? Thanks, ${senderName}`,
-  );
+  const subject = encodeURIComponent(t("contactSubject", { unit: unitLabel }));
+  const body = encodeURIComponent(t("contactBody", { name: firstName, claim, sender: senderName }));
 
   return (
-    <section aria-label="Contact the tenant" className="space-y-3 rounded-2xl border border bg-card p-4 text-card-foreground">
-      <h3 className="font-medium">Contact the tenant</h3>
+    <section aria-label={t("contactTenant")} className="space-y-3 rounded-2xl border border bg-card p-4 text-card-foreground">
+      <h3 className="font-medium">{t("contactTenant")}</h3>
       <div>
         <p className="text-sm font-medium wrap-anywhere">{tenant.name}</p>
         <p className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
@@ -72,19 +77,19 @@ export function TenantContactCard({ tenant, status, claim, unitLabel, senderName
       <div className="flex flex-wrap gap-2">
         <Button asChild variant={emergency ? "default" : "secondary"} className={emergency ? primaryContactButtonClass : contactButtonClass}>
           <a href={`tel:${tenant.phone.replace(/[\s().-]/g, "")}`}>
-            <Phone aria-hidden="true" /> Call {firstName}
+            <Phone aria-hidden="true" /> {t("contactCall", { name: firstName })}
           </a>
         </Button>
         <Button asChild variant={needsHuman ? "default" : "secondary"} className={needsHuman ? primaryContactButtonClass : contactButtonClass}>
           <a href={`mailto:${tenant.email}?subject=${subject}&body=${body}`}>
-            <Mail aria-hidden="true" /> Email {firstName}
+            <Mail aria-hidden="true" /> {t("contactEmail", { name: firstName })}
           </a>
         </Button>
       </div>
-      {emergency && <p className="text-sm text-muted-foreground">Possible emergency. Call {firstName} now.</p>}
+      {emergency && <p className="text-sm text-muted-foreground">{t("contactEmergency", { name: firstName })}</p>}
       {needsHuman && (
         <p className="text-sm text-muted-foreground">
-          Our assistant couldn&apos;t tell what&apos;s wrong. Ask {firstName} for details; Hestia assigns a company once it&apos;s clear.
+          {t("contactNeedsHuman", { name: firstName })}
         </p>
       )}
     </section>

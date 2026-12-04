@@ -145,7 +145,7 @@ describe("demo 1: heater → partner → book → done → wallet → forward �
     const t = await flow.createTicket({ tenant_id: "p_lena", unit_id: "unit_2l", claim: "Every radiator in my flat is cold" });
     expect(t.status).toBe("matched");
     expect(t.company_id).toBe("c_warmhaus");
-    expect(t.partner_type).toBe("partner");
+    expect(t.partner_type).toBe("contracted");
     expect(t.est_cost_eur).toBe(228);
     expect(t.proposed_slots).toHaveLength(3);
     expect(t.candidates.every((c) => c.company_id.startsWith("c_"))).toBe(true);
@@ -525,8 +525,8 @@ it("scopes partner bootstrap to its own tickets and consented fields", async () 
   expect(warmhaus.people).toContainEqual({ id: "p_lena", role: "tenant", name: "Sophie Brandt", phone: "+49 151 0000 1201" });
 
   const all = await (await getBootstrap(new Request("http://localhost/api/bootstrap"))).json();
-  expect(all.properties).toHaveLength(2);
-  expect(all.units).toHaveLength(3);
+  expect(all.properties).toHaveLength(3);
+  expect(all.units).toHaveLength(4);
   expect(all.people).toContainEqual(expect.objectContaining({ id: "p_maria", email: "thomas.krueger@example.com" }));
 });
 

@@ -6,14 +6,32 @@ import { AppShell } from "@/components/app-shell";
 import { EmptyState, ErrorBlock, LoadingBlock, Money, PageHeader } from "@/components/index";
 import { WalletReceipt } from "@/components/wallet-receipt";
 import { useBootstrap, useCompanies, useInvoices, useTickets, useViewer } from "@/lib/hooks";
-import type { TicketStatus } from "@/types";
+import { ownerErrorMessage, useOwnerT } from "@/lib/i18n/owner";
+import { tenantPlural } from "@/lib/i18n/tenant";
+import type { Invoice, TicketStatus } from "@/types";
 import { OwnerInvoices } from "./owner-invoices";
 import { OwnerRepairRow, OwnerTask, OwnerTicketSheet } from "./owner-ticket";
 
 const needsYou: TicketStatus[] = ["emergency", "needs_human", "awaiting_owner"];
 const finished: TicketStatus[] = ["done", "invoiced", "paid"];
+const billedPayers = [
+  ["developer", "billedToDeveloper"],
+  ["insurance", "billedToInsurance"],
+  ["tenant", "billedToTenant"],
+] as const satisfies readonly [Invoice["payer"], string][];
+
+export function OwnerPageFallback() {
+  const { t } = useOwnerT();
+  return (
+    <>
+      <PageHeader title={t("yourProperties")} />
+      <main className="mx-auto w-full max-w-7xl px-4 pb-12 sm:px-6"><LoadingBlock /></main>
+    </>
+  );
+}
 
 export function OwnerDashboard() {
+  const { t, locale } = useOwnerT();
   const viewer = useViewer("p_maria");
   const bootstrap = useBootstrap();
   const tickets = useTickets({ owner_id: viewer });
@@ -33,9 +51,14 @@ export function OwnerDashboard() {
     ?.filter(({ status }) => !needsYou.includes(status))
     .sort((a, b) => Number(finished.includes(a.status)) - Number(finished.includes(b.status)) || Date.parse(b.created_at) - Date.parse(a.created_at));
   const openCount = tickets.data?.filter(({ status }) => !finished.includes(status)).length;
-  const paidFromWallet = invoices.data
+  const paidInvoices = invoices.data
     ?.filter(({ payer, status }) => payer === "owner" && status === "paid")
-    .reduce((sum, { amount_eur }) => sum + amount_eur, 0);
+    .sort((a, b) => Date.parse(b.paid_at ?? b.issued_at) - Date.parse(a.paid_at ?? a.issued_at));
+  const paidFromWallet = paidInvoices?.reduce((sum, { amount_eur }) => sum + amount_eur, 0);
+  const billedTotals = invoices.data?.reduce((totals, { payer, amount_eur }) => {
+    if (payer !== "owner") totals[payer] += amount_eur;
+    return totals;
+  }, { developer: 0, insurance: 0, tenant: 0 });
   const error = bootstrap.error ?? tickets.error ?? companies.error;
 
   function open(id: string) {
@@ -50,72 +73,80 @@ export function OwnerDashboard() {
     onOpen: () => open(ticketId),
   });
 
-  const paidInvoices = invoices.data
-    ?.filter(({ payer, status }) => payer === "owner" && status === "paid")
-    .sort((a, b) => Date.parse(b.paid_at ?? b.issued_at) - Date.parse(a.paid_at ?? a.issued_at));
+  const receipt = paidInvoices?.length && companyList
+    ? <WalletReceipt invoices={paidInvoices} companies={companyList} />
+    : null;
 
   return (
     <AppShell
-      context={property ? `${property.address}, ${property.city}` : "Your homes"}
+      context={property ? `${property.address}, ${property.city}` : t("yourHomes")}
       nav={[
-        { label: "Overview", href: "#overview", icon: <LayoutGrid /> },
-        { label: "Needs you", href: "#needs", icon: <Bell />, count: tasks?.length || undefined, tone: "alert" },
-        { label: "All repairs", href: "#repairs", icon: <ClipboardList />, count: repairs?.length },
-        { label: "Wallet", href: "#wallet", icon: <Wallet /> },
+        { label: t("overview"), href: "#overview", icon: <LayoutGrid /> },
+        { label: t("needsYou"), href: "#needs", icon: <Bell />, count: tasks?.length || undefined, tone: "alert" },
+        { label: t("allRepairs"), href: "#repairs", icon: <ClipboardList />, count: repairs?.length },
+        { label: t("wallet"), href: "#wallet", icon: <Wallet /> },
       ]}
-      person={owner ? { name: owner.name, role: "Owner" } : undefined}
+      person={owner ? { name: owner.name, role: t("owner") } : undefined}
     >
       <PageHeader
         bar={false}
-        title={property?.address ?? "Your homes"}
-        subtitle={property && units ? `${property.city} · ${units.length} ${units.length === 1 ? "home" : "homes"}` : undefined}
+        title={property?.address ?? t("yourHomes")}
+        subtitle={property && units ? `${property.city} · ${t(`homes_${tenantPlural(locale, units.length)}`, { count: units.length })}` : undefined}
       />
       <main key={viewer} className="mx-auto w-full max-w-6xl space-y-12 px-4 pb-16 sm:px-8">
         {bootstrap.data && !owner && !bootstrap.error ? (
-          <EmptyState title="Owner unavailable" description="No owner matches this viewer" />
+          <EmptyState title={t("ownerUnavailable")} description={t("noMatchingOwner")} />
         ) : (
           <>
-            <dl id="overview" className="stagger grid scroll-mt-28 grid-cols-2 gap-3 lg:grid-cols-[1fr_1fr_1fr_2.2fr]">
-              <Stat label="Need you" value={tasks?.length} accent={Boolean(tasks?.length)} />
-              <Stat label="Open repairs" value={openCount} />
-              <Stat label="Homes" value={units?.length} />
-              <div className="relative col-span-2 flex h-32 overflow-hidden rounded-2xl border bg-card lg:col-span-1">
-                <div className="flex flex-col justify-between p-5">
-                  <dt className="text-[13px] text-muted-foreground">Paid from your wallet</dt>
-                  <dd className="tabular text-[28px] leading-none font-medium tracking-[-0.02em]">
-                    {paidFromWallet === undefined ? <Placeholder /> : <Money value={paidFromWallet} />}
-                  </dd>
+            <div id="overview" className="stagger grid scroll-mt-28 grid-cols-2 gap-3 lg:grid-cols-[1fr_1fr_1fr_2.2fr]">
+              <Stat label={t("needYou")} value={tasks?.length} accent={Boolean(tasks?.length)} />
+              <Stat label={t("openRepairs")} value={openCount} />
+              <Stat label={t("homes")} value={units?.length} />
+              <div className="@container col-span-2 overflow-hidden rounded-2xl border bg-card lg:col-span-1">
+                <div className="flex min-h-32 gap-4 px-5">
+                  <dl className="flex min-w-0 flex-1 flex-col justify-between gap-3 py-5">
+                    <dt className="text-[13px] text-muted-foreground">{t("paidFromYourWallet")}</dt>
+                    <dd className="tabular text-[28px] leading-none font-medium tracking-[-0.02em]">
+                      {paidFromWallet === undefined ? <Placeholder /> : <Money locale={locale} value={paidFromWallet} />}
+                    </dd>
+                  </dl>
+                  {receipt && <div className="hidden w-1/2 shrink-0 self-end @min-[22rem]:block">{receipt}</div>}
                 </div>
-                {paidInvoices && companyList && paidInvoices.length > 0 && (
-                  <div className="absolute top-6 right-5 bottom-0 hidden w-[56%] sm:flex sm:items-end">
-                    <WalletReceipt invoices={paidInvoices} companies={companyList} />
-                  </div>
+                {billedTotals && (
+                  <dl className="space-y-1 border-t px-5 py-3 text-xs text-muted-foreground">
+                    {billedPayers.map(([payer, label]) => (
+                      <div key={payer} className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                        <dt>{t(label)}</dt>
+                        <dd className="tabular-nums text-foreground"><Money locale={locale} value={billedTotals[payer]} /></dd>
+                      </div>
+                    ))}
+                  </dl>
                 )}
               </div>
-            </dl>
+            </div>
 
             <section id="needs" aria-labelledby="needs-heading" className="scroll-mt-20 space-y-3">
               <h2 id="needs-heading" className="flex items-baseline gap-2 text-[15px] font-medium">
-                Needs you
+                {t("needsYou")}
                 {tasks && tasks.length > 0 && <span className="tabular font-mono text-xs text-brand-text">{tasks.length}</span>}
               </h2>
-              {error ? <ErrorBlock message={error.message} onRetry={() => void Promise.all([bootstrap.mutate(), tickets.mutate(), companies.mutate()])} />
+              {error ? <ErrorBlock message={ownerErrorMessage(locale, error)} onRetry={() => void Promise.all([bootstrap.mutate(), tickets.mutate(), companies.mutate()])} />
                 : !tasks || !units || !companyList ? <LoadingBlock lines={2} />
-                : !tasks.length ? <EmptyState title="Nothing needs you" description="Hestia asks you when a repair needs a decision" />
+                : !tasks.length ? <EmptyState title={t("nothingNeedsYou")} description={t("decisionDescription")} />
                 : <div className="space-y-3">{tasks.map((ticket) => (
                     <OwnerTask key={ticket.id} ticket={ticket} {...rowProps(ticket.id, ticket.unit_id, ticket.company_id, ticket.tenant_id)} />
                   ))}</div>}
             </section>
 
             <section id="repairs" aria-labelledby="repairs-heading" className="scroll-mt-20 space-y-3">
-              <h2 id="repairs-heading" className="text-[15px] font-medium">All repairs</h2>
+              <h2 id="repairs-heading" className="text-[15px] font-medium">{t("allRepairs")}</h2>
               {error ? null
                 : !repairs || !units || !companyList ? <LoadingBlock />
-                : !repairs.length ? <EmptyState title="No repairs yet" description="Repairs your tenants report appear here" />
+                : !repairs.length ? <EmptyState title={t("noRepairs")} description={t("noRepairsDescription")} />
                 : (
                   <div className="overflow-hidden rounded-2xl border bg-card">
                     <div aria-hidden="true" className="hidden grid-cols-[88px_minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_96px] gap-4 border-b px-5 py-3 text-xs text-faint md:grid">
-                      <span>Home</span><span>Problem</span><span>Company</span><span>Status</span><span className="text-right">Cost</span>
+                      <span>{t("home")}</span><span>{t("problem")}</span><span>{t("company")}</span><span>{t("status")}</span><span className="text-right">{t("cost")}</span>
                     </div>
                     <ul className="divide-y">
                       {repairs.map((ticket) => (
@@ -141,16 +172,17 @@ export function OwnerDashboard() {
 }
 
 function Placeholder() {
-  return <span className="inline-block h-7 w-12 rounded-md bg-white/8" aria-label="Loading" />;
+  const { t } = useOwnerT();
+  return <span className="inline-block h-7 w-12 rounded-md bg-white/8" aria-label={t("loading")} />;
 }
 
 function Stat({ label, value, accent = false }: { label: string; value: ReactNode; accent?: boolean }) {
   return (
-    <div className="flex h-32 flex-col justify-between rounded-2xl border bg-card p-5">
+    <dl className="flex h-32 flex-col justify-between rounded-2xl border bg-card p-5">
       <dt className="text-[13px] text-muted-foreground">{label}</dt>
       <dd className={`tabular text-[28px] leading-none font-medium tracking-[-0.02em] ${accent ? "text-brand-text" : ""}`}>
         {value ?? <Placeholder />}
       </dd>
-    </div>
+    </dl>
   );
 }

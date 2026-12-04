@@ -1,10 +1,11 @@
+import { adminDecimal, useAdminT } from "@/lib/i18n/admin";
 import { ChevronDown, LoaderCircle } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { Money, PartnerPill, RatingMeter } from "@/components/index";
 import { Button } from "@/components/ui/button";
 import type { CompanyView } from "@/lib/api-client";
 import type { RatingLabel, Ticket } from "@/types";
-import { tradeLabels, tradesByLabel } from "./trades";
+import { sortedTrades } from "./trades";
 
 const ratingOrder: RatingLabel[] = ["good", "neutral", "new", "bad"];
 
@@ -15,6 +16,7 @@ export function CompanyList({ ticket, companies, disabled, assigning, onAssign }
   assigning: string | null;
   onAssign: (company: CompanyView) => Promise<boolean>;
 }) {
+  const { t, locale } = useAdminT();
   const [confirmRow, setConfirmRow] = useState<string | null>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
   const headingId = useId();
@@ -28,15 +30,15 @@ export function CompanyList({ ticket, companies, disabled, assigning, onAssign }
 
   return (
     <section aria-labelledby={headingId} className="space-y-2">
-      <h3 id={headingId} className="section-label ">All companies by type of work</h3>
-      {companies.length === 0 && <p className="text-sm text-muted-foreground">No active companies listed.</p>}
-      {tradesByLabel.map((trade) => {
+      <h3 id={headingId} className="section-label ">{t("allCompaniesByTrade")}</h3>
+      {companies.length === 0 && <p className="text-sm text-muted-foreground">{t("noActiveCompanies")}</p>}
+      {sortedTrades(locale).map((trade) => {
         const group = byRank.filter((company) => company.trades.includes(trade));
         if (!group.length) return null;
         return (
           <details key={trade} open={trade === ticket.triage?.trade} className="group rounded-2xl border bg-card">
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-2xl px-3 font-medium focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-              {tradeLabels[trade]}
+              {t(`trade_${trade}`)}
               <ChevronDown aria-hidden="true" className="size-4 text-muted-foreground group-open:rotate-180" />
             </summary>
             <ul className="divide-y border-t">
@@ -54,23 +56,23 @@ export function CompanyList({ ticket, companies, disabled, assigning, onAssign }
                       </div>
                       <RatingMeter rating={company.rating} size="sm" />
                       <p className="flex flex-wrap gap-x-2 text-sm text-muted-foreground tabular-nums">
-                        <span><Money value={company.hourly_rate_eur} />/hr</span>
+                        <span><Money locale={locale} value={company.hourly_rate_eur} />{t("perHour")}</span>
                         {candidate && (
                           <>
-                            <span>{candidate.distance_km.toFixed(1)} km</span>
-                            <span><Money value={candidate.est_cost_eur} /> estimated</span>
+                            <span>{adminDecimal(candidate.distance_km, 1, locale)} km</span>
+                            <span><Money locale={locale} value={candidate.est_cost_eur} /> {t("estimated")}</span>
                           </>
                         )}
                       </p>
                     </div>
                     <div className={confirming ? "flex w-full flex-wrap items-center gap-2 border-t pt-3" : "shrink-0"}>
-                      {confirming && <p id={promptId} className="w-full text-sm wrap-anywhere">Assign {company.name}? The tenant gets times to choose from once the repair is approved.</p>}
+                      {confirming && <p id={promptId} className="w-full text-sm wrap-anywhere">{t("assignPrompt", { company: company.name })}</p>}
                       <Button
                         type="button"
                         variant={confirming ? "default" : "secondary"}
                         className="min-h-11 px-4"
                         ref={confirming ? confirmButton : undefined}
-                        aria-label={`${pending ? "Assigning" : confirming ? "Confirm assignment of" : "Assign"} ${company.name}`}
+                        aria-label={t(pending ? "assigningCompany" : confirming ? "confirmCompany" : "assignCompany", { company: company.name })}
                         aria-describedby={confirming ? promptId : undefined}
                         disabled={disabled}
                         onClick={async () => {
@@ -79,7 +81,7 @@ export function CompanyList({ ticket, companies, disabled, assigning, onAssign }
                         }}
                       >
                         {pending && <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />}
-                        {pending ? "Assigning…" : confirming ? "Confirm assignment" : "Assign"}
+                        {t(pending ? "assigning" : confirming ? "confirmAssignment" : "assign")}
                       </Button>
                       {confirming && (
                         <Button type="button" variant="ghost" className="min-h-11 px-4" disabled={disabled}
@@ -87,7 +89,7 @@ export function CompanyList({ ticket, companies, disabled, assigning, onAssign }
                             confirmButton.current?.focus();
                             setConfirmRow(null);
                           }}>
-                          Cancel
+                          {t("cancel")}
                         </Button>
                       )}
                     </div>

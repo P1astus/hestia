@@ -1,12 +1,9 @@
-import type { CompanyRating, RatingLabel } from "@/types";
-import { Badge } from "@/components/ui/badge";
+"use client";
 
-const labels: Record<RatingLabel, string> = {
-  good: "Good",
-  neutral: "Neutral",
-  bad: "Bad",
-  new: "New",
-};
+import { useSharedT } from "@/lib/i18n/shared";
+import { tenantPlural } from "@/lib/i18n/tenant";
+import type { CompanyRating } from "@/types";
+import { Badge } from "@/components/ui/badge";
 
 export function RatingMeter({
   rating,
@@ -15,11 +12,13 @@ export function RatingMeter({
   rating: CompanyRating;
   size?: "sm" | "lg";
 }) {
+  const { t, locale } = useSharedT();
+  const count = rating.review_count;
   const score = rating.label === "new" ? null : rating.score;
-  const label = labels[rating.label];
+  const label = t(`rating_${rating.label}`);
   const reviewCount = score === null
-    ? `${rating.review_count} of 5 reviews`
-    : `${rating.review_count} ${rating.review_count === 1 ? "review" : "reviews"}`;
+    ? t("reviewsSoFar", { count })
+    : t(`reviews_${tenantPlural(locale, count)}`, { count });
   const large = size === "lg";
 
   return (
@@ -32,7 +31,7 @@ export function RatingMeter({
         className={`flex items-center rounded-full bg-linear-to-r from-destructive/45 via-muted to-highlight/60 ${large ? "h-2.5" : "h-1.5"}`}
         role={score === null ? undefined : "meter"}
         aria-hidden={score === null ? true : undefined}
-        aria-label={score === null ? undefined : "Company rating score"}
+        aria-label={score === null ? undefined : t("companyRating")}
         aria-valuemin={score === null ? undefined : -1}
         aria-valuemax={score === null ? undefined : 1}
         aria-valuenow={score ?? undefined}
@@ -49,7 +48,7 @@ export function RatingMeter({
       </div>
       {rating.potential_partner && (
         <Badge variant="secondary" className="h-auto rounded-md bg-primary/20 px-2.5 py-1 leading-tight text-brand-text">
-          Potential partner
+          {t("potentialPartner")}
         </Badge>
       )}
     </div>

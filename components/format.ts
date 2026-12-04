@@ -1,38 +1,37 @@
+import type { Locale } from "@/lib/i18n/locale";
+
 const berlin = { timeZone: "Europe/Berlin" } as const;
+const tag = (locale: Locale) => locale === "pl" ? "pl-PL" : "en-GB";
 
-const dateFormat = new Intl.DateTimeFormat("en-GB", {
-  ...berlin,
-  day: "numeric",
-  month: "short",
-});
-
-const weekdayFormat = new Intl.DateTimeFormat("en-GB", {
-  ...berlin,
-  weekday: "short",
-});
-
-const timeFormat = new Intl.DateTimeFormat("en-GB", {
-  ...berlin,
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-
-export function formatDate(iso: string): string {
-  return dateFormat.format(new Date(iso));
+const cache = new Map<string, Intl.DateTimeFormat>();
+function fmt(locale: Locale, kind: "date" | "weekday" | "time") {
+  const key = `${locale}:${kind}`;
+  let f = cache.get(key);
+  if (!f) {
+    const options: Intl.DateTimeFormatOptions = kind === "date" ? { ...berlin, day: "numeric", month: "short" }
+      : kind === "weekday" ? { ...berlin, weekday: "short" }
+      : { ...berlin, hour: "2-digit", minute: "2-digit", hourCycle: "h23" };
+    f = new Intl.DateTimeFormat(tag(locale), options);
+    cache.set(key, f);
+  }
+  return f;
 }
 
-export function formatSlot(iso: string): { day: string; time: string } {
-  const date = new Date(iso);
+/** All formatters take an optional locale; English is the default. */
+export function formatDate(iso: string, locale: Locale = "en"): string {
+  return fmt(locale, "date").format(new Date(iso));
+}
 
+export function formatSlot(iso: string, locale: Locale = "en"): { day: string; time: string } {
+  const date = new Date(iso);
   return {
-    day: `${weekdayFormat.format(date)} ${dateFormat.format(date)}`,
-    time: timeFormat.format(date),
+    day: `${fmt(locale, "weekday").format(date)} ${fmt(locale, "date").format(date)}`,
+    time: fmt(locale, "time").format(date),
   };
 }
 
-export function formatDateTime(iso: string): string {
-  const { day, time } = formatSlot(iso);
+export function formatDateTime(iso: string, locale: Locale = "en"): string {
+  const { day, time } = formatSlot(iso, locale);
   return `${day}, ${time}`;
 }
 
